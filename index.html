@@ -560,7 +560,38 @@
             <article id="balanceCard" class="summary-card balance"><div class="summary-head"><span class="summary-label">الفرق بين الوارد والصادر</span><span class="summary-icon"><i class="fa-solid fa-scale-balanced"></i></span></div><div id="sumBalance" class="summary-value">0.00 ر.س</div><div class="summary-foot">الوارد − الصادر</div></article>
             <article class="summary-card"><div class="summary-head"><span class="summary-label">إجمالي العمليات</span><span class="summary-icon"><i class="fa-solid fa-file-invoice-dollar"></i></span></div><div id="sumEntriesCount" class="summary-value">0</div><div class="summary-foot">سند محفوظ</div></article>
           </div>
-          <section class="card" style="margin-bottom:18px"><div class="card-header"><h3 class="card-title"><i class="fa-solid fa-users"></i> الوارد والصادر حسب المسؤول</h3></div><div class="card-body"><div class="mini-stats"><div class="mini-stat"><span>موسى — إجمالي الوارد</span><b id="musaIncoming" style="color:var(--success)">0.00 ر.س</b></div><div class="mini-stat"><span>موسى — إجمالي الصادر</span><b id="musaOutgoing" style="color:var(--danger)">0.00 ر.س</b></div><div class="mini-stat"><span>عبدالله — إجمالي الوارد</span><b id="abdullahIncoming" style="color:var(--success)">0.00 ر.س</b></div><div class="mini-stat"><span>عبدالله — إجمالي الصادر</span><b id="abdullahOutgoing" style="color:var(--danger)">0.00 ر.س</b></div></div></div></section>
+          <section id="responsibleSummary" class="card" style="margin-bottom:18px">
+            <div class="card-header"><h3 class="card-title"><i class="fa-solid fa-users"></i> الوارد والصادر حسب المسؤول</h3></div>
+            <div class="card-body">
+              <div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+                <div class="filter-field" style="flex:1 1 130px;min-width:0"><label for="responsibleFrom">من تاريخ</label><input type="date" id="responsibleFrom" class="input" style="width:100%;min-width:0"></div>
+                <div class="filter-field" style="flex:1 1 130px;min-width:0"><label for="responsibleTo">إلى تاريخ</label><input type="date" id="responsibleTo" class="input" style="width:100%;min-width:0"></div>
+                <button type="button" class="btn btn-soft" id="responsibleReset"><i class="fa-solid fa-rotate-left"></i> كل الفترات</button>
+              </div>
+              <p id="responsiblePeriod" role="status" aria-live="polite" style="font-size:.78rem;color:var(--muted);margin-bottom:14px">جميع الفترات</p>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:14px">
+                <section aria-label="موسى" style="min-width:0;border:1px solid var(--line);border-radius:14px;padding:12px">
+                  <h4 class="card-title" style="margin-bottom:12px"><i class="fa-solid fa-user"></i> موسى</h4>
+                  <div class="mini-stats">
+                    <div class="mini-stat"><span>إجمالي الوارد</span><b id="musaIncoming" style="color:var(--success)">0.00 ر.س</b></div>
+                    <div class="mini-stat"><span>إجمالي الصادر</span><b id="musaOutgoing" style="color:var(--danger)">0.00 ر.س</b></div>
+                    <div class="mini-stat"><span>الفرق (الوارد − الصادر)</span><b id="musaBalance">0.00 ر.س</b></div>
+                    <div class="mini-stat"><span>نسبة الصادر من الوارد</span><b id="musaRatio">—</b></div>
+                  </div>
+                </section>
+                <section aria-label="عبدالله" style="min-width:0;border:1px solid var(--line);border-radius:14px;padding:12px">
+                  <h4 class="card-title" style="margin-bottom:12px"><i class="fa-solid fa-user"></i> عبدالله</h4>
+                  <div class="mini-stats">
+                    <div class="mini-stat"><span>إجمالي الوارد</span><b id="abdullahIncoming" style="color:var(--success)">0.00 ر.س</b></div>
+                    <div class="mini-stat"><span>إجمالي الصادر</span><b id="abdullahOutgoing" style="color:var(--danger)">0.00 ر.س</b></div>
+                    <div class="mini-stat"><span>الفرق (الوارد − الصادر)</span><b id="abdullahBalance">0.00 ر.س</b></div>
+                    <div class="mini-stat"><span>نسبة الصادر من الوارد</span><b id="abdullahRatio">—</b></div>
+                  </div>
+                </section>
+              </div>
+              <p style="font-size:.75rem;color:var(--muted);margin-top:12px">النسبة = الصادر ÷ الوارد × 100. تظهر (—) عندما يكون الوارد صفرًا.</p>
+            </div>
+          </section>
           <div class="dashboard-grid">
             <section class="card">
               <div class="card-header"><h3 class="card-title"><i class="fa-solid fa-clock"></i> أحدث السندات</h3><button class="btn btn-soft" data-goto="incoming">إدارة السندات</button></div>
@@ -883,6 +914,9 @@
   }
 
   function bindUI(){
+    for(const id of ['responsibleFrom','responsibleTo'])$(id).addEventListener('change',renderResponsibleSummary);
+    $('responsibleReset').addEventListener('click',()=>{$('responsibleFrom').value='';$('responsibleTo').value='';renderResponsibleSummary()});
+
     $('retryConfigBtn').addEventListener('click',()=>location.reload());
     $('loginForm').addEventListener('submit', login);
     $('togglePasswordBtn').addEventListener('click', togglePasswordVisibility);
@@ -1133,13 +1167,45 @@
     return {incoming,outgoing,sumIn,sumOut,balance:sumIn-sumOut};
   }
 
+  function calculateResponsibleTotals(entries,from,to){
+  const result={موسى:{incoming:0,outgoing:0},عبدالله:{incoming:0,outgoing:0}};
+  if(from&&to&&from>to)return null;
+  for(const entry of entries){
+    const name=String(entry.creator_label||'').trim();
+    if(name!=='موسى'&&name!=='عبدالله')continue;
+    const date=String(entry.entry_date||'').slice(0,10);
+    if((from&&(!date||date<from))||(to&&(!date||date>to)))continue;
+    if(entry.entry_type!=='incoming'&&entry.entry_type!=='outgoing')continue;
+    const amount=Number(entry.amount||0);
+    if(Number.isFinite(amount))result[name][entry.entry_type]+=amount;
+  }
+  for(const person of Object.values(result)){
+    person.balance=Math.round((person.incoming-person.outgoing)*100)/100;
+    person.ratio=person.incoming>0?person.outgoing/person.incoming*100:null;
+  }
+  return result;
+}
+
+  function renderResponsibleSummary(){
+    const from=$('responsibleFrom').value,to=$('responsibleTo').value;
+    const values=calculateResponsibleTotals(state.entries,from,to);
+    const period=$('responsiblePeriod');
+    period.textContent=!values?'تاريخ البداية يجب ألا يكون بعد تاريخ النهاية.':from&&to?'الفترة: '+formatDate(from)+' إلى '+formatDate(to):from?'من '+formatDate(from):to?'حتى '+formatDate(to):'جميع الفترات';
+    period.style.color=values?'var(--muted)':'var(--danger)';
+    for(const [name,prefix] of [['موسى','musa'],['عبدالله','abdullah']]){
+      const p=values?.[name];
+      $(prefix+'Incoming').textContent=p?formatMoney(p.incoming):'—';
+      $(prefix+'Outgoing').textContent=p?formatMoney(p.outgoing):'—';
+      const balance=$(prefix+'Balance');
+      balance.textContent=p?formatMoney(p.balance):'—';
+      balance.style.color=!p||p.balance===0?'var(--ink)':p.balance<0?'var(--danger)':'var(--success)';
+      $(prefix+'Ratio').textContent=p&&p.ratio!==null?p.ratio.toLocaleString('en-US',{maximumFractionDigits:2})+'%':'—';
+    }
+  }
+
   function renderDashboard(){
     const t=totals();
-    for(const [name,prefix] of [['موسى','musa'],['عبدالله','abdullah']]){
-      for(const [type,suffix] of [['incoming','Incoming'],['outgoing','Outgoing']]){
-        $(prefix+suffix).textContent=formatMoney(state.entries.filter(e=>e.entry_type===type&&String(e.creator_label||'').trim()===name).reduce((sum,e)=>sum+Number(e.amount||0),0));
-      }
-    }
+    renderResponsibleSummary();
     $('sumIncoming').textContent=formatMoney(t.sumIn);$('sumOutgoing').textContent=formatMoney(t.sumOut);$('sumBalance').textContent=formatMoney(t.balance);
     $('countIncoming').textContent=`${t.incoming.length} سند قبض`;$('countOutgoing').textContent=`${t.outgoing.length} سند صرف`;$('sumEntriesCount').textContent=String(state.entries.length);
     $('balanceCard').classList.toggle('negative',t.balance<0);
