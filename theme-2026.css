@@ -701,4 +701,60 @@ body:has(#appShell.hidden) .h2-mobile{display:none!important}
   .table-wrap:has(#recentEntriesBody) td:nth-child(5){font-size:.9rem}
 }
 
+/* ===== صفحة السندات الموحّدة (قبض + صرف) ===== */
+#page-incoming,#page-outgoing{display:none!important}
+.voucher-create-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.voucher-create-btn{min-height:56px!important;border-radius:16px!important;font-size:1.05rem!important;font-weight:800!important;color:#fff!important;border:0!important}
+.voucher-create-btn.incoming{background:var(--success)!important}
+.voucher-create-btn.outgoing{background:var(--danger)!important}
+.voucher-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.voucher-total{background:var(--t-card);border-radius:18px;box-shadow:var(--t-shadow);padding:16px;min-width:0}
+.voucher-total span{display:block;color:var(--t-muted);font-size:.85rem;font-weight:600;margin-bottom:6px}
+.voucher-total b{display:block;font-size:1.15rem;font-weight:800;white-space:nowrap;direction:ltr;text-align:right;font-variant-numeric:tabular-nums;overflow:visible}
+.voucher-total.in b{color:var(--success)}
+.voucher-total.out b{color:var(--danger)}
+.voucher-type-filter{order:initial;max-width:none}
+.voucher-type-filter button[data-voucher-filter="incoming"].active{color:var(--success)}
+.voucher-type-filter button[data-voucher-filter="outgoing"].active{color:var(--danger)}
+.voucher-cell-sub{display:block;color:var(--t-muted);font-size:.75rem;margin-top:2px;overflow-wrap:break-word}
+.voucher-footer-actions{display:inline-flex;gap:8px;flex-wrap:wrap}
+.vouchers-table-wrap{overflow:visible!important}
+.vouchers-table-wrap table{width:100%!important;min-width:0!important;table-layout:fixed}
+.vouchers-table-wrap th:nth-child(1),.vouchers-table-wrap td:nth-child(1){width:64px}
+.vouchers-table-wrap th:nth-child(2),.vouchers-table-wrap td:nth-child(2){width:92px}
+.vouchers-table-wrap th:nth-child(4),.vouchers-table-wrap td:nth-child(4){width:136px}
+.vouchers-table-wrap th:nth-child(5),.vouchers-table-wrap td:nth-child(5){width:92px}
+.vouchers-table-wrap th:nth-child(6),.vouchers-table-wrap td:nth-child(6){width:132px}
+.vouchers-table-wrap th,.vouchers-table-wrap td{padding:11px 6px!important;vertical-align:middle}
+.vouchers-table-wrap td:nth-child(2){white-space:nowrap;font-size:.82rem;font-variant-numeric:tabular-nums}
+.vouchers-table-wrap td:nth-child(3){white-space:normal;overflow-wrap:break-word;line-height:1.55;font-weight:600}
+.vouchers-table-wrap td:nth-child(4){white-space:nowrap;overflow:visible;text-align:left;font-size:.9rem;font-variant-numeric:tabular-nums}
+.vouchers-table-wrap td:nth-child(4) .money{direction:ltr;unicode-bidi:isolate;white-space:nowrap;font-size:inherit}
+.voucher-type-badge.in{background:var(--t-green-soft)!important;color:var(--success)!important}
+.voucher-type-badge.out{background:var(--t-red-soft)!important;color:var(--danger)!important}
+#vouchersMobileList .mobile-record-amount{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+/* نموذج السند: ورقة سفلية على الجوال، نافذة وسطية على الشاشات الكبيرة */
+.voucher-sheet-overlay{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.voucher-sheet-overlay.hidden{display:none!important}
+.voucher-sheet{position:relative;width:100%;max-width:760px;background:var(--t-bg,#f2f2f7);border-radius:24px 24px 0 0;padding:14px 14px calc(20px + env(safe-area-inset-bottom));margin-top:auto}
+.voucher-sheet::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--t-sep);margin:0 auto 12px}
+.voucher-sheet .form-card{position:static!important;width:100%}
+.voucher-sheet-close{position:sticky;top:12px;float:left;z-index:3;margin-bottom:-38px;width:38px;height:38px;border:0;border-radius:50%;background:var(--t-fill);color:var(--t-ink);cursor:pointer;font-size:1rem}
+body.voucher-sheet-open{overflow:hidden}
+.voucher-sheet .preview-item{background:var(--t-card)!important;border-color:var(--t-sep)!important;color:var(--t-ink)}
+.voucher-sheet .voucher-creator-picker{background:var(--t-card2)!important;border-color:var(--t-sep)!important}
+.voucher-sheet .voucher-creator-options span{color:var(--t-ink)}
+.voucher-sheet .voucher-creator-options input:checked+span{background:var(--t-fill2)!important;color:var(--t-ink)!important;border-color:var(--accent,#007aff)!important}
+@media (min-width:761px){
+  .voucher-sheet-overlay{padding:24px}
+  .voucher-sheet{border-radius:24px;margin:auto}
+  .voucher-sheet::before{display:none}
+}
+@media (max-width:560px){
+  .voucher-totals{gap:8px}
+  .voucher-total{padding:12px 10px}
+  .voucher-total b{font-size:clamp(.65rem,2.9vw,.92rem)}
+  .voucher-total span{font-size:.78rem}
+}
+
 }
