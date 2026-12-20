@@ -675,7 +675,7 @@
                     <div class="field span-2"><label for="incomingAmountText">المبلغ كتابة</label><input id="incomingAmountText" class="input" readonly placeholder="يظهر تلقائياً"></div>
                     <div class="field span-2"><label for="incomingNotes">ملاحظات</label><textarea id="incomingNotes" class="textarea" maxlength="2000" placeholder="أي ملاحظات إضافية"></textarea></div>
                   </div>
-                  <div class="form-actions"><button id="incomingSaveBtn" class="btn btn-primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> حفظ</button><button id="incomingSavePrintBtn" class="btn btn-dark" type="button"><i class="fa-solid fa-print"></i> حفظ وطباعة</button><button id="incomingResetBtn" class="btn btn-soft" type="button"><i class="fa-solid fa-rotate-left"></i> تفريغ</button></div>
+                  <div class="form-actions"><button id="incomingSaveBtn" class="btn btn-primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> حفظ</button><button id="incomingSaveSendBtn" class="btn btn-whatsapp" type="button"><i class="fa-brands fa-whatsapp"></i> حفظ وإرسال</button><button id="incomingResetBtn" class="btn btn-soft" type="button"><i class="fa-solid fa-rotate-left"></i> تفريغ</button></div>
                 </form>
               </div>
             </section>
@@ -701,6 +701,7 @@
                   <fieldset class="voucher-creator-picker"><legend>تم إنشاء السند بواسطة <span style="color:#b91c1c">*</span></legend><div class="voucher-creator-options"><label><input type="radio" name="outgoingCreator" value="موسى" required><span>موسى</span></label><label><input type="radio" name="outgoingCreator" value="عبدالله" required><span>عبدالله</span></label></div></fieldset>
                   <div class="form-grid">
                     <div class="field span-2"><label for="outgoingParty">دفعنا إلى السيد / السيدة / الجهة *</label><select id="outgoingPartySelect" class="select" required><option value="">-- اختر المستلم --</option><option value="إبراهيم الدباب">إبراهيم الدباب</option><option value="التأمينات الاجتماعية">التأمينات الاجتماعية</option><option value="التأمينات الاجتماعية + فواتير كهرباء المحلين">التأمينات الاجتماعية + فواتير كهرباء المحلين</option><option value="جينكون">جينكون</option><option value="رواتب عمالنا">رواتب عمالنا</option><option value="شركة إيزوماكس">شركة إيزوماكس</option><option value="شركة بلكيم">شركة بلكيم</option><option value="شركة بيتومات">شركة بيتومات</option><option value="شركة سافيتو فيتونيت">شركة سافيتو فيتونيت</option><option value="شركة كنز">شركة كنز</option><option value="صالح حيدان - سواق الكرين">صالح حيدان - سواق الكرين</option><option value="عبدالعظيم عبداللطيف">عبدالعظيم عبداللطيف</option><option value="عبدالله الدباب">عبدالله الدباب</option><option value="عصام قباني">عصام قباني</option><option value="علي وشهيد">علي وشهيد</option><option value="عمال الدمام">عمال الدمام</option><option value="غرفة الأحساء">غرفة الأحساء</option><option value="فواتير العمال">فواتير العمال</option><option value="قاسم السواق">قاسم السواق</option><option value="مصنع السعودية للعوازل">مصنع السعودية للعوازل</option><option value="موسى الدباب">موسى الدباب</option><option value="وتربروف">وتربروف</option><option value="ياسر حساني قار">ياسر حساني قار</option><option value="__other__">أخرى — إضافة مستلم جديد</option></select><input id="outgoingParty" class="input" required maxlength="200" placeholder="اكتب اسم المستلم الجديد" style="display:none;margin-top:9px" disabled><button type="button" id="manageExpenseRecipientsBtn" class="btn btn-secondary" style="margin-top:9px">إدارة المستلمين وتعديل الأسماء</button><div id="expenseRecipientsManager" hidden style="margin-top:12px;padding:12px;border:1px solid #cbd5e1;border-radius:12px"><strong>تعديل أسماء المستلمين</strong><div id="expenseRecipientsManagerList" style="margin-top:10px;display:grid;gap:8px"></div><button type="button" id="closeExpenseRecipientsManager" class="btn btn-secondary" style="margin-top:12px">إغلاق</button></div></div>
+                    <div class="field"><label for="outgoingPhone">رقم الجوال</label><input id="outgoingPhone" class="input" type="tel" inputmode="tel" maxlength="30" placeholder="رقم جوال المستلم" dir="ltr"></div>
                     <div class="field"><label for="outgoingPayment">طريقة الدفع *</label><select id="outgoingPayment" class="select" required><option value="">-- اختر --</option><option value="cash">نقدي</option><option value="transfer">تحويل بنكي</option><option value="mada">شبكة / مدى</option><option value="cheque">شيك</option><option value="other">أخرى</option></select></div>
                     <div class="field"><label for="outgoingAmount">المبلغ (ر.س) *</label><input id="outgoingAmount" class="input" type="number" min="0.01" step="0.01" required placeholder="0.00" dir="ltr"></div>
                     <div class="field"><label for="outgoingDate">التاريخ الميلادي *</label><input id="outgoingDate" class="input" type="date" required></div>
@@ -709,7 +710,7 @@
                     <div class="field span-2"><label for="outgoingAmountText">المبلغ كتابة</label><input id="outgoingAmountText" class="input" readonly placeholder="يظهر تلقائياً"></div>
                     <div class="field span-2"><label for="outgoingNotes">ملاحظات</label><textarea id="outgoingNotes" class="textarea" maxlength="2000" placeholder="أي ملاحظات إضافية"></textarea></div>
                   </div>
-                  <div class="form-actions"><button id="outgoingSaveBtn" class="btn btn-primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> حفظ</button><button id="outgoingSavePrintBtn" class="btn btn-dark" type="button"><i class="fa-solid fa-print"></i> حفظ وطباعة</button><button id="outgoingResetBtn" class="btn btn-soft" type="button"><i class="fa-solid fa-rotate-left"></i> تفريغ</button></div>
+                  <div class="form-actions"><button id="outgoingSaveBtn" class="btn btn-primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> حفظ</button><button id="outgoingSaveSendBtn" class="btn btn-whatsapp" type="button"><i class="fa-brands fa-whatsapp"></i> حفظ وإرسال</button><button id="outgoingResetBtn" class="btn btn-soft" type="button"><i class="fa-solid fa-rotate-left"></i> تفريغ</button></div>
                 </form>
               </div>
             </section>
@@ -854,7 +855,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <link rel="stylesheet" media="screen" href="theme-2026.css?v=6">
+  <link rel="stylesheet" media="screen" href="theme-2026.css?v=7">
   <script>
   'use strict';
 
@@ -1010,10 +1011,10 @@
     ['page-incoming','page-outgoing'].forEach(pid=>{const card=document.querySelector('#'+pid+' .form-card');if(card)$('voucherFormHolder').append(card)});
     ['excel-incoming','excel-outgoing'].forEach(id=>{const b=$(id);if(b)$('vouchersExcelSlot').append(b)});
 
-    $('incomingForm').addEventListener('submit', e=>{e.preventDefault();saveEntry('incoming',false)});
-    $('outgoingForm').addEventListener('submit', e=>{e.preventDefault();saveEntry('outgoing',false)});
-    $('incomingSavePrintBtn').addEventListener('click',()=>saveEntry('incoming',true));
-    $('outgoingSavePrintBtn').addEventListener('click',()=>saveEntry('outgoing',true));
+    $('incomingForm').addEventListener('submit', e=>{e.preventDefault();saveEntry('incoming')});
+    $('outgoingForm').addEventListener('submit', e=>{e.preventDefault();saveEntry('outgoing')});
+    $('incomingSaveSendBtn').addEventListener('click',()=>saveAndSendWhatsApp('incoming'));
+    $('outgoingSaveSendBtn').addEventListener('click',()=>saveAndSendWhatsApp('outgoing'));
     $('incomingResetBtn').addEventListener('click',()=>resetEntryForm('incoming'));
     $('outgoingResetBtn').addEventListener('click',()=>resetEntryForm('outgoing'));
     $('incomingAmount').addEventListener('input',()=>syncAmountText('incoming'));
@@ -1417,10 +1418,8 @@
       if(entry.notes&&entry.notes!==entry.reason)addDetail('ملاحظات',entry.notes,true);
       addDetail('رقم السند',entry.voucher_number);
       addDetail('التاريخ الهجري',entry.date_hijri);
-      if(incoming){
-        addDetail('رقم الجوال',entry.customer_phone);
-        addDetail('الموقع',entry.customer_location);
-      }
+      addDetail('رقم الجوال',entry.customer_phone);
+      if(incoming)addDetail('الموقع',entry.customer_location);
       addDetail('طريقة الدفع',getPaymentAr(entry.payment_method));
       addDetail('المنشئ',entry.creator_label);
       details.append(grid);
@@ -1429,16 +1428,18 @@
       const mk=(icon,label,handler,cls='')=>{
         const b=document.createElement('button');b.type='button';
         b.className='voucher-action '+cls;
-        b.innerHTML='<i class="fa-solid '+icon+'"></i> ';
+        b.innerHTML='<i class="'+icon+'"></i> ';
         b.append(document.createTextNode(label));
         b.addEventListener('click',ev=>{ev.stopPropagation();handler()});
         return b;
       };
       actions.append(
-        mk('fa-pen','تعديل',()=>editEntry(entry.id)),
-        mk('fa-print','طباعة',()=>printEntry(entry.id)),
-        mk('fa-trash','حذف',()=>confirmDeleteEntry(entry.id),'delete')
+        mk('fa-solid fa-pen','تعديل',()=>editEntry(entry.id)),
+        mk('fa-solid fa-print','طباعة',()=>printEntry(entry.id))
       );
+      actions.append(mk('fa-solid fa-share-nodes','مشاركة',()=>shareVoucherPdf(entry),'whatsapp'));
+      if(voucherWhatsAppUrl(entry))actions.append(mk('fa-brands fa-whatsapp','إرسال واتساب',()=>sendVoucherWhatsApp(entry),'whatsapp'));
+      actions.append(mk('fa-solid fa-trash','حذف',()=>confirmDeleteEntry(entry.id),'delete'));
       details.append(actions);
       item.append(details);
     }
@@ -1526,10 +1527,10 @@
   function tdBadge(value,type=''){const td=document.createElement('td');const span=document.createElement('span');span.className='badge';span.textContent=value;if(type==='incoming'){span.style.background='#ecfdf3';span.style.color='#15803d'}if(type==='outgoing'){span.style.background='#fff7ed';span.style.color='#9a3412'}td.append(span);return td}
   function actionButton(icon,title,handler,isDelete=false){const b=document.createElement('button');b.type='button';b.className='icon-btn'+(isDelete?' delete':'');b.title=title;b.setAttribute('aria-label',title);const i=document.createElement('i');i.className='fa-solid '+icon;b.append(i);b.addEventListener('click',handler);return b}
 
-  async function saveEntry(type,shouldPrint){
-    const form=$(type+'Form');if(!form.reportValidity())return;
-    const payload=readEntryForm(type);if(!payload.creator_label){showToast('حدد منشئ السند','اختر موسى أو عبدالله قبل الحفظ','error');return}const editId=type==='incoming'?state.editIncomingId:state.editOutgoingId;
-    const mainBtn=$(type+'SaveBtn'),printBtn=$(type+'SavePrintBtn');mainBtn.disabled=true;printBtn.disabled=true;setSync('busy','جاري الحفظ');
+  async function saveEntry(type){
+    const form=$(type+'Form');if(!form.reportValidity())return null;
+    const payload=readEntryForm(type);if(!payload.creator_label){showToast('حدد منشئ السند','اختر موسى أو عبدالله قبل الحفظ','error');return null}const editId=type==='incoming'?state.editIncomingId:state.editOutgoingId;
+    const mainBtn=$(type+'SaveBtn'),sendBtn=$(type+'SaveSendBtn');mainBtn.disabled=true;if(sendBtn)sendBtn.disabled=true;setSync('busy','جاري الحفظ');
     try{
       let query;
       if(editId)query=state.client.from('financial_entries').update(payload).eq('id',editId).select().single();
@@ -1538,10 +1539,225 @@
       if(type==='outgoing')await addExpenseRecipientIfNew(payload.party_name);
       await synchronizeNow('mutation');
       showToast(editId?'تم تحديث السند':'تم حفظ السند',`${data.voucher_number} محفوظ ومتزامن سحابياً`);
-      if(shouldPrint)printEntryData(data);
       resetEntryForm(type);closeVoucherForm();setSync('ok','تم الحفظ والمزامنة');
-    }catch(error){console.error(error);setSync('error','فشل الحفظ');showToast('تعذر حفظ السند',friendlyDbError(error),'error')}
-    finally{mainBtn.disabled=false;printBtn.disabled=false}
+      return data;
+    }catch(error){console.error(error);setSync('error','فشل الحفظ');showToast('تعذر حفظ السند',friendlyDbError(error),'error');return null}
+    finally{mainBtn.disabled=false;if(sendBtn)sendBtn.disabled=false}
+  }
+
+  function normalizeWhatsAppPhone(value){
+    let digits=normalizePhoneDigits(value);
+    if(digits.startsWith('00966'))digits=digits.slice(2);
+    if(digits.startsWith('05')&&digits.length===10)digits='966'+digits.slice(1);
+    else if(digits.startsWith('5')&&digits.length===9)digits='966'+digits;
+    return /^9665\d{8}$/.test(digits)?digits:null;
+  }
+
+  function voucherWhatsAppMessage(entry){
+    const incoming=entry.entry_type==='incoming';
+    const lines=[
+      `السلام عليكم ${entry.party_name||''}،`,
+      `*${incoming?'سند قبض':'سند صرف'}* — ${COMPANY.nameAr}`,
+      incoming?`استلمنا منكم مبلغ ${formatMoney(entry.amount)}`:`تم صرف مبلغ ${formatMoney(entry.amount)}`,
+      `رقم السند: ${entry.voucher_number||'—'}`,
+      `التاريخ: ${formatDate(entry.entry_date)}`,
+      `طريقة الدفع: ${getPaymentAr(entry.payment_method)}`,
+      `البيان: ${entry.reason||'—'}`
+    ];
+    if(entry.amount_text)lines.push(`المبلغ كتابة: ${entry.amount_text}`);
+    lines.push('شكرًا لتعاملكم معنا.');
+    return lines.join('\n');
+  }
+
+  function voucherWhatsAppUrl(entry){
+    const phone=normalizeWhatsAppPhone(entry?.customer_phone);
+    return phone?`https://wa.me/${phone}?text=${encodeURIComponent(voucherWhatsAppMessage(entry))}`:null;
+  }
+
+  function sendVoucherWhatsApp(entry){
+    const url=voucherWhatsAppUrl(entry);
+    if(!url){showToast('أدخل رقم جوال الزبون للإرسال','رقم الجوال غير موجود أو غير صحيح في هذا السند','error');return}
+    window.open(url,'_blank','noopener,noreferrer');
+  }
+
+  function loadImage(src){
+    return new Promise((resolve,reject)=>{
+      const img=new Image();
+      img.onload=()=>resolve(img);
+      img.onerror=reject;
+      img.src=src;
+    });
+  }
+
+  // Draw the voucher on canvas over the same template used for printing,
+  // at the same coordinates, then wrap that exact rendering in a PDF
+  // (A4 page) without changing the voucher format at all.
+  async function buildReceiptPdfFile(entry){
+    const base=location.href.replace(/[^/]*$/,'');
+    const [template,signature]=await Promise.all([
+      loadImage(new URL('assets/receipt-template.png',base).href),
+      loadImage(new URL('assets/signature-transparent.png',base).href).catch(()=>null)
+    ]);
+    const W=1240,H=1754,scale=W/595.2756;
+    const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+    ctx.drawImage(template,0,0,W,H);
+    const X=v=>v*scale;
+    const white=(x,y,w,h)=>{ctx.fillStyle='#fff';ctx.fillRect(X(x),X(y),X(w),X(h))};
+    const font=(size,family='"Geeza Pro","Noto Naskh Arabic",sans-serif')=>`700 ${X(size)}px ${family}`;
+    const wrap=(text,maxWidth)=>{
+      const words=String(text||'').split(/\s+/).filter(Boolean);const lines=[];let line='';
+      for(const word of words){
+        const trial=line?line+' '+word:word;
+        if(ctx.measureText(trial).width>maxWidth&&line){lines.push(line);line=word}
+        else line=trial;
+      }
+      if(line)lines.push(line);
+      return lines.length?lines:[''];
+    };
+    // centered text inside a box (x,y,w,h in template coordinates)
+    const boxText=(text,x,y,w,h,size,opts={})=>{
+      ctx.font=font(size,opts.family);ctx.fillStyle='#000';
+      ctx.direction=opts.ltr?'ltr':'rtl';
+      ctx.textAlign=opts.align||'center';ctx.textBaseline='middle';
+      const pad=X(opts.pad??4);
+      const lines=wrap(text,X(w)-pad*2);
+      const lineH=X(size)*1.3;
+      const startY=X(y)+X(h)/2-(lines.length-1)*lineH/2;
+      const tx=opts.align==='left'?X(x)+pad:opts.align==='right'?X(x)+X(w)-pad:X(x)+X(w)/2;
+      lines.forEach((line,i)=>ctx.fillText(line,tx,startY+i*lineH));
+    };
+
+    const type=entry.entry_type;
+    const title=type==='incoming'?'سند قبض':'سند صرف';
+    if(type==='outgoing'){white(198,126,104,32);boxText(title,198,126,104,32,15.89)}
+    white(280,595,150,33);
+    if(signature)ctx.drawImage(signature,X(247.2),X(593.8),X(210),X(35.75));
+
+    const rawHijri=String(entry.date_hijri||getHijriFromISO(entry.entry_date)||'').trim();
+    const hijriMatch=rawHijri.match(/^(.*?)([0-9٠-٩]{4}\s*هـ?)\s*$/);
+    const amountValue=Number(entry.amount||0).toLocaleString('en-US',{minimumFractionDigits:Number(entry.amount||0)%1?2:0,maximumFractionDigits:2});
+    const amountWords=String(entry.amount_text||'').replace(/^\s*المبلغ\s+كتابة\s*:\s*/,'').trim();
+
+    white(478,204,100,27);boxText(entry.voucher_number||'',478,204,100,27,13.62,{ltr:true,family:'Arial,sans-serif'});
+    white(350,204,100,27);boxText(formatDate(entry.entry_date),350,204,100,27,13.62,{ltr:true,family:'Arial,sans-serif'});
+    white(115,184,93.5,25);boxText(hijriMatch?hijriMatch[1].trim():rawHijri,115,184,93.5,25,13.62);
+    white(235,204,72,28);boxText(hijriMatch?hijriMatch[2].trim():'',235,204,72,28,13.62);
+    white(50,204,70,27);boxText(String(entry.entry_time||'').slice(0,5),50,204,70,27,13.62,{ltr:true,family:'Arial,sans-serif'});
+    white(31.3,246.9,101.9,35.8);boxText(getPaymentAr(entry.payment_method),31.3,246.9,101.9,35.8,13.62);
+    white(31.3,284.1,413.4,57.1);boxText(entry.party_name||'',31.3,284.1,413.4,57.1,13.62);
+    white(31.3,342.6,413.4,57);boxText(entry.reason||'',31.3,342.6,413.4,57,13.62);
+    white(408,451,66,43);boxText(amountValue,408,451,66,43,18.16,{ltr:true,family:'Arial,sans-serif'});
+    white(32,448,268,52.5);boxText(amountWords,32,448,268,52.5,13.62);
+    white(20,673,72,23);boxText(entry.voucher_number||'',20,673,72,23,10,{ltr:true,family:'Arial,sans-serif',align:'left',pad:2});
+
+    const blob=await canvasToPdfBlob(canvas);
+    const fileName=(title+'-'+String(entry.voucher_number||'')).replace(/[\\/:*?"<>|]/g,'-')+'.pdf';
+    return new File([blob],fileName,{type:'application/pdf'});
+  }
+
+  // Minimal valid PDF: the receipt canvas embedded as a JPEG image XObject
+  // on a single A4 portrait page, scaled to fit without distortion.
+  async function canvasToPdfBlob(canvas){
+    const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.95));
+    if(!jpeg)throw new Error('PDF_FAILED');
+    const img=new Uint8Array(await jpeg.arrayBuffer());
+    const pageW=595.28,pageH=841.89; // A4 in points
+    const scale=Math.min(pageW/canvas.width,pageH/canvas.height);
+    const drawW=canvas.width*scale,drawH=canvas.height*scale;
+    const drawX=(pageW-drawW)/2,drawY=(pageH-drawH)/2;
+    const content=`q\n${drawW.toFixed(2)} 0 0 ${drawH.toFixed(2)} ${drawX.toFixed(2)} ${drawY.toFixed(2)} cm\n/Im1 Do\nQ\n`;
+    const enc=new TextEncoder();
+    const objects=[
+      enc.encode('<< /Type /Catalog /Pages 2 0 R >>'),
+      enc.encode('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'),
+      enc.encode(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>`),
+      null, // image stream, built below
+      null  // content stream, built below
+    ];
+    const streamObject=(dict,bytes)=>{
+      const head=enc.encode(`${dict}\nstream\n`),tail=enc.encode('\nendstream');
+      const out=new Uint8Array(head.length+bytes.length+tail.length);
+      out.set(head,0);out.set(bytes,head.length);out.set(tail,head.length+bytes.length);
+      return out;
+    };
+    objects[3]=streamObject(`<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>`,img);
+    const contentBytes=enc.encode(content);
+    objects[4]=streamObject(`<< /Length ${contentBytes.length} >>`,contentBytes);
+
+    const chunks=[];let length=0;
+    const push=bytes=>{chunks.push(bytes);length+=bytes.length};
+    push(enc.encode('%PDF-1.4\n'));
+    push(new Uint8Array([0x25,0xe2,0xe3,0xcf,0xd3,0x0a])); // binary marker comment
+    const offsets=[];
+    objects.forEach((body,i)=>{
+      offsets.push(length);
+      push(enc.encode(`${i+1} 0 obj\n`));push(body);push(enc.encode('\nendobj\n'));
+    });
+    const xrefAt=length;
+    let xref=`xref\n0 ${objects.length+1}\n0000000000 65535 f \n`;
+    offsets.forEach(off=>{xref+=`${String(off).padStart(10,'0')} 00000 n \n`});
+    xref+=`trailer\n<< /Size ${objects.length+1} /Root 1 0 R >>\nstartxref\n${xrefAt}\n%%EOF\n`;
+    push(enc.encode(xref));
+    const pdf=new Uint8Array(length);let at=0;
+    chunks.forEach(chunk=>{pdf.set(chunk,at);at+=chunk.length});
+    return new Blob([pdf],{type:'application/pdf'});
+  }
+
+  function showShareFallback(file,entry){
+    document.querySelector('.share-fallback-toast')?.remove();
+    const toast=document.createElement('div');toast.className='toast share-fallback-toast';
+    const icon=document.createElement('i');icon.className='fa-solid fa-share-nodes';
+    const box=document.createElement('div');const b=document.createElement('b');b.textContent='السند جاهز للمشاركة';
+    const btn=document.createElement('button');btn.type='button';btn.className='toast-share-btn';
+    btn.innerHTML='<i class="fa-brands fa-whatsapp"></i> مشاركة السند';
+    btn.addEventListener('click',async()=>{
+      try{await navigator.share({files:[file],title:entry.entry_type==='incoming'?'سند قبض':'سند صرف'});toast.remove()}
+      catch(e){if(e?.name!=='AbortError')showToast('تعذرت المشاركة','جرّب مرة أخرى أو حمّل ملف PDF من زر المشاركة في السند','error')}
+    });
+    box.append(b,btn);toast.append(icon,box);$('toastStack').append(toast);
+    setTimeout(()=>toast.remove(),30000);
+  }
+
+  async function shareVoucherPdf(entry){
+    let file;
+    try{file=await buildReceiptPdfFile(entry)}
+    catch(e){console.error(e);showToast('تعذر تجهيز ملف PDF للسند','حاول مرة أخرى','error');return}
+    const title=entry.entry_type==='incoming'?'سند قبض':'سند صرف';
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{
+        await navigator.share({files:[file],title,text:`${title} ${entry.voucher_number||''} — ${COMPANY.nameAr}`});
+        return;
+      }catch(e){
+        if(e?.name==='AbortError')return; // user closed the share sheet
+        // iOS may reject share after async save/render (lost user gesture):
+        // show a prominent button so a fresh tap opens the share sheet.
+        showShareFallback(file,entry);return;
+      }
+    }
+    // No file-share support (desktop): download the PDF, offer WhatsApp text if phone exists.
+    const url=URL.createObjectURL(file);
+    const a=document.createElement('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+    showToast('تم تنزيل ملف PDF للسند','المشاركة المباشرة غير مدعومة على هذا الجهاز');
+    const wa=voucherWhatsAppUrl(entry);
+    if(wa)showWhatsAppFallback(wa);
+  }
+
+  function showWhatsAppFallback(url){
+    const toast=document.createElement('div');toast.className='toast';
+    const icon=document.createElement('i');icon.className='fa-brands fa-whatsapp';
+    const box=document.createElement('div');const b=document.createElement('b');b.textContent='إرسال نص السند';
+    const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.className='toast-wa-link';a.textContent='فتح محادثة واتساب';
+    box.append(b,a);toast.append(icon,box);$('toastStack').append(toast);setTimeout(()=>toast.remove(),20000);
+  }
+
+  async function saveAndSendWhatsApp(type){
+    const form=$(type+'Form');if(!form.reportValidity())return;
+    const data=await saveEntry(type);
+    if(!data)return;
+    await shareVoucherPdf(data);
   }
 
   function formCreatorLabel(type){return document.querySelector('input[name="'+type+'Creator"]:checked')?.value||null}
@@ -1604,8 +1820,8 @@
       reason:$(type+'Reason').value.trim(),
       notes:$(type+'Notes').value.trim()||null,
       creator_label:formCreatorLabel(type),
+      customer_phone:$(type+'Phone').value.trim()||null,
       ...(type==='incoming'?{
-        customer_phone:$('incomingPhone').value.trim()||null,
         customer_location:$('incomingLocation').value.trim()||null
       }:{})
     };
@@ -1617,7 +1833,8 @@
     $(type+'FormTitle').innerHTML='';const icon=document.createElement('i');icon.className='fa-solid fa-pen-to-square';$(type+'FormTitle').append(icon,document.createTextNode(' تعديل السند'));
     $(type+'PreviewNo').textContent=e.voucher_number;if(type==='outgoing')setOutgoingRecipient(e.party_name||'');else $(type+'Party').value=e.party_name||'';$(type+'Payment').value=e.payment_method||'';$(type+'Amount').value=e.amount||'';$(type+'Date').value=e.entry_date||todayISO();$(type+'Time').value=(e.entry_time||'').slice(0,5)||currentTime();$(type+'Reason').value=e.reason||'';$(type+'Notes').value=e.notes||'';
     const creatorChoice=document.querySelector('input[name="'+type+'Creator"][value="'+(e.creator_label||'')+'"]');if(creatorChoice)creatorChoice.checked=true;
-    if(type==='incoming'){$('incomingPhone').value=e.customer_phone||'';$('incomingLocation').value=e.customer_location||''}
+    $(type+'Phone').value=e.customer_phone||'';
+    if(type==='incoming'){$('incomingLocation').value=e.customer_location||''}
     syncAmountText(type);syncPreview(type);openVoucherForm(type,false);showToast('وضع التعديل',`أنت تعدل السند ${e.voucher_number}`)
   }
 

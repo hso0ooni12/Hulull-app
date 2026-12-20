@@ -750,6 +750,12 @@ body:has(#appShell.hidden) .h2-mobile{display:none!important}
 .voucher-action{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:7px 16px;border:0;border-radius:999px;background:var(--t-fill);color:var(--t-blue);font-size:.85rem;font-weight:700;cursor:pointer}
 .voucher-action:active{background:var(--t-fill2)}
 .voucher-action.delete{background:var(--t-red-soft);color:var(--danger)}
+.voucher-action.whatsapp{background:var(--t-green-soft);color:var(--success)}
+.btn-whatsapp{background:#128c4b!important;color:#fff!important;border:0!important}
+.btn-whatsapp:active{background:#0e733d!important}
+.toast-wa-link{display:inline-block;margin-top:4px;color:var(--success);font-weight:800;font-size:.95rem}
+.toast-share-btn{display:inline-flex;align-items:center;gap:7px;margin-top:7px;border:0;border-radius:999px;background:#128c4b;color:#fff;font:inherit;font-weight:800;font-size:.95rem;padding:10px 20px;cursor:pointer}
+.toast-share-btn:active{background:#0e733d}
 #page-vouchers .empty{padding:26px 16px 30px}
 @media (max-width:760px){
   #page-vouchers .page-heading{margin-bottom:10px}
