@@ -816,4 +816,38 @@ body.voucher-sheet-open{overflow:hidden}
   .voucher-total span{font-size:.78rem}
 }
 
+/* ===== الإحصائيات: أرقام كبيرة داخل بطاقاتها بدون قص أو خروج ===== */
+#page-statistics .mini-stats{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+#page-statistics .mini-stat{
+  display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start;
+  gap:4px;min-width:0;padding:11px!important;overflow:hidden}
+#page-statistics .mini-stat>span{
+  display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-size:.78rem;line-height:1.5;color:var(--t-muted)}
+#page-statistics .mini-stat>b{
+  display:block;min-width:0;white-space:nowrap;direction:ltr;unicode-bidi:isolate;
+  text-align:right;font-size:clamp(.7rem,3vw,1rem);line-height:1.45;
+  letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#responsibleSummary .card-body>div:has(>section[aria-label]){
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))!important;min-width:0}
+#responsibleSummary section[aria-label]{
+  min-width:0;padding:12px!important;overflow:hidden}
+#responsibleSummary .mini-stat{background:var(--t-card)!important}
+#page-statistics .card-body{padding-inline:12px!important}
+/* ملخص اليوم وتقارير الفترة: نفس الحماية للأرقام الكبيرة */
+#page-statistics .h2-kpis article,
+#page-statistics .report-metrics .summary-card{min-width:0;overflow:hidden}
+#page-statistics .h2-kpis span,
+#page-statistics .report-metrics .summary-label{
+  display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#page-statistics .h2-kpis b{
+  display:block;min-width:0;white-space:nowrap;direction:ltr;unicode-bidi:isolate;
+  text-align:right;font-size:clamp(.82rem,3.8vw,1.2rem)!important;
+  letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#page-statistics .report-metrics .summary-value{
+  min-width:0;white-space:nowrap;direction:ltr;unicode-bidi:isolate;text-align:right;
+  font-size:clamp(.85rem,4vw,1.35rem)!important;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;overflow:hidden}
+
 }
