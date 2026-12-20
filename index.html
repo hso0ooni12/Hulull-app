@@ -639,8 +639,8 @@
           <section class="card">
             <div class="card-header"><h3 class="card-title"><i class="fa-solid fa-list"></i> جميع السندات <span id="vouchersCountBadge" class="badge">0</span></h3></div>
             <div class="card-body" style="padding-bottom:10px"><div class="voucher-creator-filter" id="vouchersCreatorFilter" aria-label="تصفية السندات حسب المنشئ"><button type="button" class="active" data-creator-filter="all">جميع السندات</button><button type="button" data-creator-filter="موسى">موسى</button><button type="button" data-creator-filter="عبدالله">عبدالله</button></div><div class="filters"><div class="filter-field search-filter"><label>بحث</label><input id="vouchersSearch" class="input" placeholder="رقم السند، الاسم، رقم الجوال، الوصف..."></div><div class="filter-field"><label>من تاريخ</label><input id="vouchersFrom" class="input" type="date"></div><div class="filter-field"><label>إلى تاريخ</label><input id="vouchersTo" class="input" type="date"></div><button id="vouchersClearFilters" class="btn btn-soft" type="button" aria-label="مسح عوامل البحث"><i class="fa-solid fa-filter-circle-xmark"></i></button></div></div>
-            <div class="table-wrap entry-table-wrap vouchers-table-wrap"><table><thead><tr><th>النوع</th><th>التاريخ</th><th>الطرف</th><th>المبلغ</th><th>الدفع</th><th>إجراءات</th></tr></thead><tbody id="vouchersTableBody"></tbody></table><div id="vouchersEmpty" class="empty hidden"><i class="fa-solid fa-inbox"></i><b>لا توجد نتائج</b><span>أضف سندًا جديدًا أو غيّر عوامل البحث.</span></div></div>
-            <div id="vouchersMobileList" class="mobile-record-list"></div>
+            <div id="vouchersList" class="voucher-list" role="list" aria-label="قائمة السندات"></div>
+            <div id="vouchersEmpty" class="empty hidden"><i class="fa-solid fa-inbox"></i><b>لا توجد نتائج</b><span>أضف سندًا جديدًا أو غيّر عوامل البحث.</span></div>
             <div class="table-footer"><span id="vouchersShown">عرض 0 من 0</span><span id="vouchersExcelSlot" class="voucher-footer-actions"></span><span class="voucher-footer-actions"><button id="deleteAllIncomingV" class="btn btn-danger" type="button"><i class="fa-solid fa-trash-can"></i> حذف كل القبض</button><button id="deleteAllOutgoingV" class="btn btn-danger" type="button"><i class="fa-solid fa-trash-can"></i> حذف كل الصرف</button></span></div>
           </section>
           <div id="voucherFormHolder" hidden></div>
@@ -854,7 +854,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <link rel="stylesheet" media="screen" href="theme-2026.css?v=5">
+  <link rel="stylesheet" media="screen" href="theme-2026.css?v=6">
   <script>
   'use strict';
 
@@ -1315,10 +1315,12 @@
     }).sort(compareEntriesDesc);
   }
 
+  let expandedVoucherId=null;
+
   function renderVouchers(){
-    if(!$('vouchersTableBody'))return;
-    const rows=getFilteredVouchers();const body=$('vouchersTableBody');body.replaceChildren();
-    rows.forEach(entry=>body.append(buildVoucherRow(entry)));
+    if(!$('vouchersList'))return;
+    const rows=getFilteredVouchers();
+    if(expandedVoucherId&&!rows.some(e=>e.id===expandedVoucherId))expandedVoucherId=null;
     $('vouchersEmpty').classList.toggle('hidden',rows.length>0);
     $('vouchersCountBadge').textContent=state.entries.length;
     $('vouchersShown').textContent=`عرض ${rows.length} من ${state.entries.length}`;
@@ -1328,59 +1330,119 @@
     $('vouchersTotalIn').textContent=formatMoney(sumIn);
     $('vouchersTotalOut').textContent=formatMoney(sumOut);
     $('vouchersTotalNet').textContent=formatMoney(sumIn-sumOut);
-    renderMobileVoucherList(rows);
+    renderVoucherList(rows);
   }
 
-  function buildVoucherRow(entry){
-    const tr=document.createElement('tr');
-    tr.append(tdBadge(entry.entry_type==='incoming'?'وارد':'صادر',entry.entry_type));
-    const dateTd=document.createElement('td');dateTd.append(document.createTextNode(formatDate(entry.entry_date)));
-    const hijri=document.createElement('small');hijri.className='voucher-cell-sub';hijri.textContent=entry.date_hijri||'';dateTd.append(hijri);tr.append(dateTd);
-    const partyCell=tdText(entry.party_name);
-    const sub=document.createElement('small');sub.className='voucher-cell-sub';
-    sub.textContent=[entry.voucher_number,entry.creator_label?'بواسطة: '+entry.creator_label:'',entry.entry_type==='incoming'?(entry.customer_phone||''):'',entry.entry_type==='incoming'?(entry.customer_location||''):''].filter(Boolean).join(' · ');
-    partyCell.append(sub);tr.append(partyCell);
-    tr.append(tdText(formatMoney(entry.amount),'money'));
-    tr.append(tdBadge(getPaymentAr(entry.payment_method)));
-    const actTd=document.createElement('td');const box=document.createElement('div');box.className='row-actions';
-    box.append(actionButton('fa-pen','تعديل',()=>editEntry(entry.id)));
-    box.append(actionButton('fa-print','طباعة',()=>printEntry(entry.id)));
-    box.append(actionButton('fa-trash','حذف',()=>confirmDeleteEntry(entry.id),true));
-    actTd.append(box);tr.append(actTd);return tr;
+  function voucherDayLabel(iso){
+    const fmt=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+    const today=fmt(new Date()), yesterday=fmt(new Date(Date.now()-864e5));
+    if(iso===today)return 'اليوم · '+formatDate(iso);
+    if(iso===yesterday)return 'أمس · '+formatDate(iso);
+    try{
+      const wd=new Intl.DateTimeFormat('ar-SA-u-ca-gregory',{weekday:'long',timeZone:'Asia/Riyadh'}).format(new Date(iso+'T12:00:00+03:00'));
+      return wd+' · '+formatDate(iso);
+    }catch{return formatDate(iso)}
   }
 
-  function renderMobileVoucherList(rows){
-    const list=$('vouchersMobileList');if(!list)return;list.replaceChildren();
-    if(!rows.length){
-      const empty=document.createElement('div');empty.className='empty';
-      const i=document.createElement('i');i.className='fa-solid fa-inbox';
-      const b=document.createElement('b');b.textContent='لا توجد سندات';
-      const span=document.createElement('span');span.textContent='أضف سند قبض أو سند صرف من الأزرار أعلاه.';
-      empty.append(i,b,span);list.append(empty);return;
-    }
+  function renderVoucherList(rows){
+    const list=$('vouchersList');list.replaceChildren();
+    let lastDay=null;
     rows.forEach(entry=>{
-      const card=document.createElement('article');card.className='mobile-record-card';
-      const head=document.createElement('div');head.className='mobile-record-head';
-      const badge=document.createElement('span');badge.className='badge voucher-type-badge '+(entry.entry_type==='incoming'?'in':'out');
-      badge.textContent=entry.entry_type==='incoming'?'وارد · قبض':'صادر · صرف';
-      const amount=document.createElement('span');amount.className='mobile-record-amount';amount.textContent=formatMoney(entry.amount);
-      head.append(badge,amount);
-      const party=document.createElement('div');party.className='mobile-record-party';party.textContent=entry.party_name||'—';
-      const meta=document.createElement('div');meta.className='mobile-record-meta';
-      const date=document.createElement('span');date.innerHTML='<i class="fa-regular fa-calendar"></i> ';date.append(document.createTextNode(formatDate(entry.entry_date)));
-      const pay=document.createElement('span');pay.innerHTML='<i class="fa-regular fa-credit-card"></i> ';pay.append(document.createTextNode(getPaymentAr(entry.payment_method)));
-      meta.append(date,pay);
-      if(entry.voucher_number){const no=document.createElement('span');no.className='voucher-no';no.textContent=entry.voucher_number;meta.append(no)}
-      if(entry.creator_label){const by=document.createElement('span');by.textContent='بواسطة: '+entry.creator_label;meta.append(by)}
-      if(entry.entry_type==='incoming'&&entry.customer_phone){const phone=document.createElement('span');phone.innerHTML='<i class="fa-solid fa-mobile-screen-button"></i> ';phone.append(document.createTextNode(entry.customer_phone));meta.append(phone)}
-      if(entry.entry_type==='incoming'&&entry.customer_location){const location=document.createElement('span');location.innerHTML='<i class="fa-solid fa-location-dot"></i> ';location.append(document.createTextNode(entry.customer_location));meta.append(location)}
-      const reason=document.createElement('div');reason.className='mobile-record-reason';reason.textContent=entry.reason||'—';
-      const actions=document.createElement('div');actions.className='mobile-record-actions';
-      actions.append(mobileActionButton('fa-pen','تعديل',()=>editEntry(entry.id)));
-      actions.append(mobileActionButton('fa-print','طباعة',()=>printEntry(entry.id)));
-      actions.append(mobileActionButton('fa-trash','حذف',()=>confirmDeleteEntry(entry.id),true));
-      card.append(head,party,meta,reason,actions);list.append(card);
+      if(entry.entry_date!==lastDay){
+        lastDay=entry.entry_date;
+        const head=document.createElement('div');head.className='voucher-day-head';
+        head.textContent=voucherDayLabel(entry.entry_date);list.append(head);
+      }
+      list.append(buildVoucherItem(entry));
     });
+  }
+
+  function buildVoucherItem(entry){
+    const incoming=entry.entry_type==='incoming';
+    const expanded=expandedVoucherId===entry.id;
+    const item=document.createElement('article');
+    item.className='voucher-item '+(incoming?'in':'out')+(expanded?' expanded':'');
+    item.dataset.voucherId=entry.id;item.setAttribute('role','listitem');
+
+    const row=document.createElement('div');row.className='voucher-row';
+    row.setAttribute('role','button');row.tabIndex=0;
+    row.setAttribute('aria-expanded',expanded?'true':'false');
+    row.setAttribute('aria-label',(incoming?'سند قبض ':'سند صرف ')+(entry.party_name||'')+' '+formatMoney(entry.amount));
+
+    const tile=document.createElement('span');tile.className='voucher-tile';
+    tile.innerHTML='<i class="fa-solid '+(incoming?'fa-arrow-down':'fa-arrow-up')+'"></i>';
+
+    const main=document.createElement('div');main.className='voucher-main';
+    const name=document.createElement('div');name.className='voucher-name';
+    name.textContent=entry.party_name||'—';name.title=entry.party_name||'';
+    const meta=document.createElement('div');meta.className='voucher-meta';
+    meta.textContent=[getPaymentAr(entry.payment_method),
+      entry.creator_label?'بواسطة '+entry.creator_label:''].filter(Boolean).join(' · ');
+    main.append(name,meta);
+
+    const amount=document.createElement('div');amount.className='voucher-amount';
+    const num=document.createElement('span');num.className='voucher-amount-num';
+    num.textContent=(incoming?'+':'−')+Number(entry.amount||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+    const cur=document.createElement('small');cur.textContent='ر.س';
+    amount.append(num,cur);
+
+    const chevron=document.createElement('span');chevron.className='voucher-chevron';
+    chevron.innerHTML='<i class="fa-solid fa-chevron-down"></i>';
+
+    row.append(tile,main,amount,chevron);
+    const toggle=()=>{
+      expandedVoucherId=expanded?null:entry.id;
+      renderVouchers();
+      const el=document.querySelector('.voucher-item[data-voucher-id="'+CSS.escape(String(entry.id))+'"] .voucher-row');
+      if(el&&expandedVoucherId)el.scrollIntoView({block:'nearest',behavior:'smooth'});
+    };
+    row.addEventListener('click',toggle);
+    row.addEventListener('keydown',ev=>{
+      if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();toggle()}
+    });
+    item.append(row);
+
+    if(expanded){
+      const details=document.createElement('div');details.className='voucher-details';
+      const grid=document.createElement('div');grid.className='voucher-detail-grid';
+      const addDetail=(label,value,full=false)=>{
+        if(value===null||value===undefined||String(value).trim()==='')return;
+        const cell=document.createElement('div');
+        cell.className='voucher-detail'+(full?' full':'');
+        const small=document.createElement('small');small.textContent=label;
+        const b=document.createElement('b');b.textContent=value;
+        cell.append(small,b);grid.append(cell);
+      };
+      addDetail('البيان',entry.reason,true);
+      if(entry.notes&&entry.notes!==entry.reason)addDetail('ملاحظات',entry.notes,true);
+      addDetail('رقم السند',entry.voucher_number);
+      addDetail('التاريخ الهجري',entry.date_hijri);
+      if(incoming){
+        addDetail('رقم الجوال',entry.customer_phone);
+        addDetail('الموقع',entry.customer_location);
+      }
+      addDetail('طريقة الدفع',getPaymentAr(entry.payment_method));
+      addDetail('المنشئ',entry.creator_label);
+      details.append(grid);
+
+      const actions=document.createElement('div');actions.className='voucher-actions';
+      const mk=(icon,label,handler,cls='')=>{
+        const b=document.createElement('button');b.type='button';
+        b.className='voucher-action '+cls;
+        b.innerHTML='<i class="fa-solid '+icon+'"></i> ';
+        b.append(document.createTextNode(label));
+        b.addEventListener('click',ev=>{ev.stopPropagation();handler()});
+        return b;
+      };
+      actions.append(
+        mk('fa-pen','تعديل',()=>editEntry(entry.id)),
+        mk('fa-print','طباعة',()=>printEntry(entry.id)),
+        mk('fa-trash','حذف',()=>confirmDeleteEntry(entry.id),'delete')
+      );
+      details.append(actions);
+      item.append(details);
+    }
+    return item;
   }
 
   function openVoucherForm(type,reset=true){
