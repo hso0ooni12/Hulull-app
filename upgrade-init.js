@@ -38,7 +38,7 @@
  document.addEventListener('DOMContentLoaded',()=>{
   installBookingUI();
   startBookingCalendarWhenReady();
-  const dashboard=document.getElementById('page-dashboard');if(dashboard&&!document.getElementById('reportPreset')){const summary=dashboard.querySelector('.summary-grid');if(summary)summary.insertAdjacentHTML('afterend',reportMarkup())}
+  const slot=document.getElementById('statsReportsSlot');if(slot&&!document.getElementById('reportPreset')){slot.insertAdjacentHTML('beforeend',reportMarkup())}
   addExcelButton('incoming','incomingShown','تصدير النتائج Excel');addExcelButton('outgoing','outgoingShown','تصدير النتائج Excel');addExcelButton('all','exportBtn','تصدير جميع السندات Excel');
   if(window.HulullFreeBookingMap)window.initCustomerBookingMap=window.HulullFreeBookingMap;
   if(typeof renderDashboard==='function'){const originalDashboard=renderDashboard;window.renderDashboard=function(){const result=originalDashboard.apply(this,arguments);renderFinancialReports();return result}}

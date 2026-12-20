@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#145b91">
   <meta name="description" content="نظام خاص لإدارة سندات القبض والصرف لشركة حلول المنازل للعوازل">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -518,6 +518,7 @@
       <div class="nav-label">القائمة الرئيسية</div>
       <nav class="nav-list" aria-label="التنقل الرئيسي">
         <button class="nav-btn active" data-page="dashboard"><i class="fa-solid fa-chart-pie"></i> لوحة التحكم</button>
+        <button class="nav-btn" data-page="statistics"><i class="fa-solid fa-chart-column"></i> إحصائيات</button>
         <button class="nav-btn" data-page="inventory"><i class="fa-solid fa-boxes-stacked"></i> جرد المنتجات</button>
         <button class="nav-btn" data-page="bookings"><i class="fa-solid fa-calendar-check"></i> طلبات العملاء <span id="bookingNavBadge" class="badge" style="margin-right:auto;background:#fff;color:#145b91">0</span></button>
         <button class="nav-btn" data-page="incoming"><i class="fa-solid fa-arrow-trend-down"></i> الوارد - سندات القبض</button>
@@ -560,6 +561,19 @@
             <article id="balanceCard" class="summary-card balance"><div class="summary-head"><span class="summary-label">الفرق بين الوارد والصادر</span><span class="summary-icon"><i class="fa-solid fa-scale-balanced"></i></span></div><div id="sumBalance" class="summary-value">0.00 ر.س</div><div class="summary-foot">الوارد − الصادر</div></article>
             <article class="summary-card"><div class="summary-head"><span class="summary-label">إجمالي العمليات</span><span class="summary-icon"><i class="fa-solid fa-file-invoice-dollar"></i></span></div><div id="sumEntriesCount" class="summary-value">0</div><div class="summary-foot">سند محفوظ</div></article>
           </div>
+          <div style="margin:2px 0 18px"><button class="btn btn-soft" type="button" data-goto="statistics"><i class="fa-solid fa-chart-column"></i> عرض الإحصائيات التفصيلية</button></div>
+          <div class="dashboard-grid" style="grid-template-columns:1fr">
+            <section class="card">
+              <div class="card-header"><h3 class="card-title"><i class="fa-solid fa-clock"></i> أحدث السندات</h3><button class="btn btn-soft" data-goto="incoming">إدارة السندات</button></div>
+              <div class="table-wrap" style="max-height:430px"><table><thead><tr><th>النوع</th><th>رقم السند</th><th>التاريخ</th><th>الطرف</th><th>المبلغ</th></tr></thead><tbody id="recentEntriesBody"></tbody></table><div id="recentEmpty" class="empty hidden"><i class="fa-regular fa-folder-open"></i><b>لا توجد سندات بعد</b><span>ابدأ بإضافة أول سند قبض أو صرف.</span></div></div>
+            </section>
+          </div>
+        </section>
+
+
+        <section id="page-statistics" class="page">
+          <div class="page-heading"><div><h2>إحصائيات</h2><p>كل التحليلات التفصيلية في مكان واحد: ملخص اليوم، تحليل حركة السندات، وحسب المسؤول.</p></div></div>
+          <div id="statsReportsSlot"></div>
           <section id="responsibleSummary" class="card" style="margin-bottom:18px">
             <div class="card-header"><h3 class="card-title"><i class="fa-solid fa-users"></i> الوارد والصادر حسب المسؤول</h3></div>
             <div class="card-body">
@@ -592,24 +606,18 @@
               <p style="font-size:.75rem;color:var(--muted);margin-top:12px">النسبة = الصادر ÷ الوارد × 100. تظهر (—) عندما يكون الوارد صفرًا.</p>
             </div>
           </section>
-          <div class="dashboard-grid">
-            <section class="card">
-              <div class="card-header"><h3 class="card-title"><i class="fa-solid fa-clock"></i> أحدث السندات</h3><button class="btn btn-soft" data-goto="incoming">إدارة السندات</button></div>
-              <div class="table-wrap" style="max-height:430px"><table><thead><tr><th>النوع</th><th>رقم السند</th><th>التاريخ</th><th>الطرف</th><th>المبلغ</th></tr></thead><tbody id="recentEntriesBody"></tbody></table><div id="recentEmpty" class="empty hidden"><i class="fa-regular fa-folder-open"></i><b>لا توجد سندات بعد</b><span>ابدأ بإضافة أول سند قبض أو صرف.</span></div></div>
-            </section>
-            <aside class="card">
-              <div class="card-header"><h3 class="card-title"><i class="fa-solid fa-chart-simple"></i> مؤشرات سريعة</h3></div>
-              <div class="card-body">
-                <div class="mini-stats">
-                  <div class="mini-stat"><span>متوسط سند القبض</span><b id="avgIncoming">0.00 ر.س</b></div>
-                  <div class="mini-stat"><span>متوسط سند الصرف</span><b id="avgOutgoing">0.00 ر.س</b></div>
-                  <div class="mini-stat"><span>أكبر مبلغ وارد</span><b id="maxIncoming">0.00 ر.س</b></div>
-                  <div class="mini-stat"><span>أكبر مبلغ صادر</span><b id="maxOutgoing">0.00 ر.س</b></div>
-                </div>
-                <div style="margin-top:18px"><div style="display:flex;justify-content:space-between;color:var(--muted);font-size:.78rem"><span>نسبة الصادر من الوارد</span><b id="outgoingRatio">0%</b></div><div class="balance-meter"><span id="ratioBar"></span></div></div>
+          <aside class="card">
+            <div class="card-header"><h3 class="card-title"><i class="fa-solid fa-chart-simple"></i> مؤشرات سريعة</h3></div>
+            <div class="card-body">
+              <div class="mini-stats">
+                <div class="mini-stat"><span>متوسط سند القبض</span><b id="avgIncoming">0.00 ر.س</b></div>
+                <div class="mini-stat"><span>متوسط سند الصرف</span><b id="avgOutgoing">0.00 ر.س</b></div>
+                <div class="mini-stat"><span>أكبر مبلغ وارد</span><b id="maxIncoming">0.00 ر.س</b></div>
+                <div class="mini-stat"><span>أكبر مبلغ صادر</span><b id="maxOutgoing">0.00 ر.س</b></div>
               </div>
-            </aside>
-          </div>
+              <div style="margin-top:18px"><div style="display:flex;justify-content:space-between;color:var(--muted);font-size:.78rem"><span>نسبة الصادر من الوارد</span><b id="outgoingRatio">0%</b></div><div class="balance-meter"><span id="ratioBar"></span></div></div>
+            </div>
+          </aside>
         </section>
 
         <section id="page-incoming" class="page">
@@ -813,6 +821,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
+  <link rel="stylesheet" media="screen" href="theme-2026.css?v=1">
   <script>
   'use strict';
 
@@ -831,6 +840,7 @@
 
   const PAGE_META = {
     dashboard: ['لوحة التحكم','ملخص فوري للوارد والصادر والرصيد'],
+    statistics: ['إحصائيات','تحليلات تفصيلية للوارد والصادر والتشغيل'],
     inventory: ['جرد المنتجات','إدارة الأصناف والمخزون وحركة الاستهلاك'],
     bookings: ['طلبات العملاء','إدارة طلبات التمتير والتسعير والمواعيد'],
     incoming: ['سندات القبض','إدارة جميع المبالغ الواردة'],
