@@ -656,4 +656,35 @@ body:has(#appShell.hidden) .h2-mobile{display:none!important}
   .topbar-title h1{white-space:nowrap}
 }
 
+/* أحدث السندات: كل البيانات ظاهرة بدون تمرير أفقي، وبدون رقم السند */
+.table-wrap:has(#recentEntriesBody){
+  overflow:visible!important;max-height:none!important;margin:0 -16px}
+.table-wrap:has(#recentEntriesBody) table{
+  width:100%!important;min-width:0!important;table-layout:fixed}
+.table-wrap:has(#recentEntriesBody) th:nth-child(2),
+.table-wrap:has(#recentEntriesBody) td:nth-child(2){display:none!important}
+.table-wrap:has(#recentEntriesBody) th:nth-child(1),
+.table-wrap:has(#recentEntriesBody) td:nth-child(1){width:56px}
+.table-wrap:has(#recentEntriesBody) th:nth-child(3),
+.table-wrap:has(#recentEntriesBody) td:nth-child(3){width:74px}
+.table-wrap:has(#recentEntriesBody) th:nth-child(5),
+.table-wrap:has(#recentEntriesBody) td:nth-child(5){width:98px}
+.table-wrap:has(#recentEntriesBody) th,
+.table-wrap:has(#recentEntriesBody) td{
+  padding:11px 7px!important;vertical-align:middle}
+.table-wrap:has(#recentEntriesBody) th:first-child,
+.table-wrap:has(#recentEntriesBody) td:first-child{padding-right:14px!important}
+.table-wrap:has(#recentEntriesBody) th:last-child,
+.table-wrap:has(#recentEntriesBody) td:last-child{
+  padding-left:14px!important;text-align:left}
+.table-wrap:has(#recentEntriesBody) .badge{
+  white-space:nowrap;padding:4px 8px!important}
+.table-wrap:has(#recentEntriesBody) td:nth-child(3){
+  white-space:nowrap;font-size:.78rem;font-variant-numeric:tabular-nums;
+  color:var(--t-muted)}
+.table-wrap:has(#recentEntriesBody) td:nth-child(4){
+  white-space:normal;overflow-wrap:break-word;line-height:1.55;font-weight:600;font-size:.92rem}
+.table-wrap:has(#recentEntriesBody) td.money{
+  display:table-cell!important;white-space:nowrap;font-size:.86rem;font-variant-numeric:tabular-nums}
+
 }
