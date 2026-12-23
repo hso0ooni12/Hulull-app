@@ -521,6 +521,7 @@
         <button class="nav-btn" data-page="statistics"><i class="fa-solid fa-chart-column"></i> إحصائيات</button>
         <button class="nav-btn" data-page="inventory"><i class="fa-solid fa-boxes-stacked"></i> جرد المنتجات</button>
         <button class="nav-btn" data-page="bookings"><i class="fa-solid fa-calendar-check"></i> طلبات العملاء <span id="bookingNavBadge" class="badge" style="margin-right:auto;background:#fff;color:#145b91">0</span></button>
+        <button class="nav-btn" data-page="clients"><i class="fa-solid fa-users"></i> العملاء</button>
         <button class="nav-btn" data-page="vouchers"><i class="fa-solid fa-receipt"></i> السندات</button>
         <button class="nav-btn" data-page="schedule"><i class="fa-solid fa-calendar-days"></i> جدول العمل</button>
         <button class="nav-btn" data-page="activity"><i class="fa-solid fa-clock-rotate-left"></i> سجل النشاط والأدوات</button>
@@ -620,7 +621,38 @@
         </section>
 
 
-        <section id="page-vouchers" class="page">
+                <section id="page-clients" class="page">
+          <div class="page-heading"><div><h2>العملاء</h2><p>التسعيرات ومراحل الشغل والمبالغ المتبقية في مكان واحد.</p></div></div>
+          <div class="cl-summary">
+            <article><span>إجمالي التسعيرات المفتوحة</span><div id="clSumQuote"></div><small id="clSumPaidFoot"></small></article>
+            <article><span>المتبقي على العملاء</span><div id="clSumRemaining"></div><small>بعد خصم المدفوع</small></article>
+            <article><span>عدد العملاء</span><b id="clSumCount" style="font-size:1.3rem;font-weight:800">0</b><small>عميل نشط</small></article>
+          </div>
+          <button id="clAddBtn" class="btn btn-primary cl-add" type="button"><i class="fa-solid fa-user-plus"></i> عميل جديد</button>
+          <div class="cl-chips" role="tablist" aria-label="تصفية حسب المرحلة">
+            <button type="button" class="active" data-cl-filter="all">الكل</button>
+            <button type="button" data-cl-filter="0">تسعير</button>
+            <button type="button" data-cl-filter="1">تمتير</button>
+            <button type="button" data-cl-filter="2">تنظيف سطح</button>
+            <button type="button" data-cl-filter="3">تنفيذ</button>
+            <button type="button" data-cl-filter="4">تسليم</button>
+          </div>
+          <section class="card">
+            <div class="card-header"><h3 class="card-title"><i class="fa-solid fa-users"></i> جميع العملاء <span id="clCountBadge" class="badge">0</span></h3></div>
+            <div class="card-body" style="padding-bottom:4px"><input id="clSearch" class="input cl-search" placeholder="بحث بالاسم أو الجوال أو الحي..."></div>
+            <div id="clList" role="list" aria-label="قائمة العملاء"></div>
+            <div id="clEmpty" class="empty hidden"><i class="fa-solid fa-users-slash"></i><b>لا توجد نتائج</b><span>غيّر المرحلة أو كلمة البحث.</span></div>
+          </section>
+        </section>
+
+        <div id="clSheet" class="voucher-sheet-overlay hidden" role="dialog" aria-modal="true" aria-label="ملف العميل">
+          <div class="voucher-sheet">
+            <button id="clSheetClose" class="voucher-sheet-close" type="button" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
+            <div id="clSheetBody"></div>
+          </div>
+        </div>
+
+<section id="page-vouchers" class="page">
           <div class="page-heading"><div><h2>السندات</h2><p>كل سندات القبض والصرف في قائمة واحدة.</p></div></div>
           <div class="voucher-create-actions">
             <button class="btn voucher-create-btn incoming" type="button" data-create="incoming"><i class="fa-solid fa-plus"></i> سند قبض</button>
@@ -855,7 +887,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <link rel="stylesheet" media="screen" href="theme-2026.css?v=8">
+  <link rel="stylesheet" media="screen" href="theme-2026.css?v=9">
   <script>
   'use strict';
 
@@ -877,6 +909,7 @@
     statistics: ['إحصائيات','تحليلات تفصيلية للوارد والصادر والتشغيل'],
     inventory: ['جرد المنتجات','إدارة الأصناف والمخزون وحركة الاستهلاك'],
     bookings: ['طلبات العملاء','إدارة طلبات التمتير والتسعير والمواعيد'],
+    clients: ['العملاء','التسعيرات ومراحل الشغل والمبالغ المتبقية'],
     vouchers: ['السندات','كل سندات القبض والصرف في قائمة واحدة'],
     incoming: ['السندات','كل سندات القبض والصرف في قائمة واحدة'],
     outgoing: ['السندات','كل سندات القبض والصرف في قائمة واحدة'],
@@ -2686,5 +2719,6 @@
 
   function friendlyDbError(error){const m=String(error?.message||'');if(/customer_phone|customer_location/i.test(m))return 'قاعدة سندات القبض تحتاج تحديث حقول الجوال والموقع. شغّل ملف supabase_receipt_contact_setup.sql مرة واحدة في Supabase';if(/duplicate key|unique constraint/i.test(m))return 'رقم السند موجود مسبقاً. أعد المحاولة';if(/row-level security/i.test(m))return 'حسابك لا يملك الصلاحية المطلوبة لهذه العملية';if(/Failed to fetch|NetworkError/i.test(m))return 'تعذر الوصول إلى الخادم. تحقق من الإنترنت';return m||'حدث خطأ غير متوقع'}
   </script>
+<script src="clients.js"></script>
 </body>
 </html>

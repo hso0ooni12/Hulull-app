@@ -851,3 +851,89 @@ body.voucher-sheet-open{overflow:hidden}
   font-variant-numeric:tabular-nums;overflow:hidden}
 
 }
+
+/* ===== قسم العملاء (معاينة المرحلة الأولى) ===== */
+.nav-btn[data-page="clients"] i{background:var(--t-teal)}
+.nav-btn[data-page="vouchers"] i{background:var(--t-green)}
+.cl-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.cl-summary article{background:var(--t-card);border-radius:16px;box-shadow:var(--t-shadow);padding:12px 14px;min-width:0}
+.cl-summary span{display:block;color:var(--t-muted);font-size:.78rem;font-weight:600;margin-bottom:2px}
+.cl-summary .cl-amt b{font-size:1.02rem;font-weight:800}
+.cl-summary .cl-amt,.cl-money .cl-amt{display:flex;justify-content:flex-end}
+.cl-summary small{display:block;color:var(--t-muted);font-size:.72rem;margin-top:2px}
+.cl-amt{display:inline-flex;align-items:baseline;gap:4px;direction:ltr;unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cl-amt small{font-size:.68rem;font-weight:600;color:var(--t-muted)}
+.cl-add{min-height:52px!important;border-radius:16px!important;font-size:1rem!important;font-weight:800!important;width:100%;margin-bottom:14px}
+.cl-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
+.cl-chips::-webkit-scrollbar{display:none}
+.cl-chips button{flex:0 0 auto;min-height:38px;padding:7px 16px;border:0;border-radius:999px;background:var(--t-fill);color:var(--t-ink);font-size:.88rem;font-weight:700;cursor:pointer}
+.cl-chips button.active{background:var(--t-blue);color:#fff}
+.cl-search{margin-bottom:12px}
+.cl-row{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:10px 16px;border:0;background:transparent;color:var(--t-ink);text-align:right;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}
+.cl-row:active{background:var(--t-fill)}
+.cl-row+.cl-row::before{content:"";position:absolute;top:0;inset-inline-start:68px;inset-inline-end:0;height:1px;background:var(--t-sep)}
+.cl-avatar{flex:0 0 40px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--t-blue-soft);color:var(--t-blue);font-weight:800;font-size:1rem}
+.cl-avatar.big{flex-basis:52px;width:52px;height:52px;font-size:1.3rem}
+.cl-main{flex:1 1 auto;min-width:0;display:block}
+.cl-name{display:flex;align-items:center;gap:8px;font-size:.98rem;font-weight:700;line-height:1.5;min-width:0}
+.cl-name>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cl-meta{display:block;color:var(--t-muted);font-size:.78rem;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.cl-badge{flex:0 0 auto;font-size:.7rem;font-weight:800;padding:2px 9px;border-radius:999px}
+.cl-badge.s0{background:var(--t-orange-soft);color:var(--warning)}
+.cl-badge.s1{background:var(--t-blue-soft);color:var(--t-blue)}
+.cl-badge.s2{background:rgba(90,200,250,.18);color:#0A84FF}
+.cl-badge.s3{background:rgba(175,82,222,.16);color:var(--t-purple)}
+.cl-badge.s4{background:var(--t-green-soft);color:var(--success)}
+.cl-rem{flex:0 0 auto;text-align:left}
+.cl-rem small{display:block;color:var(--t-muted);font-size:.68rem;font-weight:600}
+.cl-rem .cl-amt b{font-size:.98rem;font-weight:800;color:var(--warning)}
+.cl-chev{flex:0 0 auto;color:var(--t-faint);font-size:.72rem}
+.cl-detail-head{display:flex;align-items:center;gap:14px;padding:2px 4px 14px}
+.cl-detail-head h3{font-size:1.25rem;font-weight:800;margin:0}
+.cl-detail-head p{color:var(--t-muted);font-size:.85rem;margin:3px 0 0;display:flex;gap:8px;align-items:center}
+.cl-card{margin-bottom:14px}
+.cl-steps{display:flex;align-items:flex-start;margin:6px 0 18px}
+.cl-step{display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 0 auto;width:52px;text-align:center}
+.cl-step small{font-size:.68rem;font-weight:700;color:var(--t-muted);line-height:1.3}
+.cl-step.now small{color:var(--t-blue)}
+.cl-dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--t-fill);color:var(--t-muted);font-size:.78rem;font-weight:800}
+.cl-step.done .cl-dot{background:var(--t-green);color:#fff}
+.cl-step.now .cl-dot{background:var(--t-blue);color:#fff;box-shadow:0 0 0 4px var(--t-blue-soft)}
+.cl-line{flex:1 1 auto;height:2px;background:var(--t-sep);margin-top:13px;border-radius:2px;min-width:6px}
+.cl-line.done{background:var(--t-green)}
+.cl-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.cl-grid .full{grid-column:1/-1}
+.cl-grid small{display:block;color:var(--t-muted);font-size:.72rem;font-weight:600;margin-bottom:1px}
+.cl-grid b{display:block;font-size:.92rem;font-weight:600;overflow-wrap:anywhere}
+.cl-money{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.cl-money article{background:var(--t-card);border-radius:16px;box-shadow:var(--t-shadow);padding:12px 14px;min-width:0}
+.cl-money span{display:block;color:var(--t-muted);font-size:.78rem;font-weight:600;margin-bottom:2px}
+.cl-money .cl-amt b{font-size:1rem;font-weight:800}
+.cl-money .rem .cl-amt b{color:var(--warning)}
+.cl-empty-pay{text-align:center;color:var(--t-muted);padding:14px 8px 16px}
+.cl-empty-pay i{font-size:1.6rem;display:block;margin-bottom:8px;color:var(--t-faint)}
+.cl-empty-pay b{display:block;color:var(--t-ink);font-size:.95rem;margin-bottom:4px}
+.cl-empty-pay span{font-size:.82rem;line-height:1.7}
+.cl-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cl-form label{display:block;font-size:.82rem;font-weight:700;color:var(--t-ink2)}
+.cl-form .input{margin-top:5px;width:100%}
+.cl-form .full{grid-column:1/-1}
+@media (max-width:520px){
+  .cl-summary{gap:8px}.cl-summary article{padding:10px 11px}
+  .cl-summary .cl-amt b{font-size:clamp(.72rem,3.4vw,.86rem)}
+  .cl-money{gap:8px}.cl-money article{padding:10px 11px}.cl-money .cl-amt b{font-size:clamp(.78rem,3.8vw,.95rem)}
+  .cl-row{padding-inline:13px;gap:10px}
+  .cl-step{width:46px}
+}
+@media (max-width:520px){.cl-chev{display:none}.cl-rem .cl-amt b{font-size:.88rem}.cl-name{font-size:.92rem;gap:6px}.cl-badge{font-size:.64rem;padding:2px 7px}}
+
+/* قسم العملاء — أزرار الإجراءات داخل ملف العميل (شاشة فقط) */
+@media screen{
+  .cl-actions{display:flex;gap:10px;margin-top:12px}
+  .cl-actions .btn{flex:1}
+  .cl-actions .cl-del{color:#d70015}
+  .cl-stage-hint{margin:6px 0 0;font-size:.72rem;color:var(--t-muted,#8e8e93);text-align:center}
+  button.cl-step{background:none;border:0;padding:0;font:inherit;cursor:pointer;color:inherit}
+  .cl-form .cl-check{display:flex;align-items:center;gap:8px}
+  .cl-form .cl-check input{width:20px;height:20px}
+}

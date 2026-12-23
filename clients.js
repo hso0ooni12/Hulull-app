@@ -1,0 +1,236 @@
+'use strict';
+/* ============================================================
+   قسم العملاء — المرحلة الأولى من دمج مشروع «متابعة العملاء
+   والتسعيرات والمدفوعات» داخل نظام حلول المنازل.
+   البيانات من جدول public.clients في Supabase (نفس عميل
+   وجلسة النظام state.client). إنشاء الجدول ونقل العملاء الـ14
+   يتم مرة وحدة بملف setup-clients.sql؛ قبل تشغيله يظهر القسم
+   رسالة تفعيل بدون ما يأثر على باقي النظام.
+   ============================================================ */
+(() => {
+  const STAGES = ['تسعير','تمتير','تنظيف سطح','تنفيذ','تسليم'];
+  let CLIENTS = [], loaded = false, tableMissing = false;
+  let filter = 'all', query = '';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const fmt = n => (Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const amt = n => `<span class="cl-amt"><b>${fmt(n)}</b><small>ر.س</small></span>`;
+  const stageIdx = c => Math.max(0, STAGES.indexOf(c.stage));
+  const toast = (t,m,k) => { try{ showToast(t,m,k); }catch(e){} };
+  const db = () => (typeof state !== 'undefined' && state.client) ? state.client : null;
+
+  async function loadClients(force){
+    const client = db();
+    if(!client || (loaded && !force)) return;
+    try{
+      const {data, error} = await client.from('clients').select('*').order('created_at',{ascending:true});
+      if(error) throw error;
+      CLIENTS = data || [];
+      loaded = true; tableMissing = false;
+    }catch(e){
+      // الجدول غير موجود بعد (SQL ما انشغّل) أو لا صلاحية: حالة هادئة بدون كسر النظام
+      tableMissing = true; loaded = false; CLIENTS = [];
+    }
+    renderSummary(); renderList();
+  }
+  function totals(){
+    const quote = CLIENTS.reduce((s,c)=>s+(+c.quote||0),0);
+    const paid = CLIENTS.reduce((s,c)=>s+(+c.paid||0),0);
+    return {quote, paid, remaining: quote-paid, count: CLIENTS.length};
+  }
+  function renderSummary(){
+    if(!$('clSumQuote')) return;
+    const t = totals();
+    $('clSumQuote').innerHTML = amt(t.quote);
+    $('clSumRemaining').innerHTML = amt(t.remaining);
+    $('clSumCount').textContent = t.count;
+    $('clSumPaidFoot').textContent = `المحصّل ${fmt(t.paid)} ر.س`;
+  }
+  function stageBadge(c){ return `<span class="cl-badge s${stageIdx(c)}">${esc(c.stage||STAGES[0])}</span>`; }
+  function renderList(){
+    if(!$('clList')) return;
+    if(tableMissing){
+      $('clCountBadge').textContent = 0;
+      $('clEmpty').classList.add('hidden');
+      $('clList').innerHTML = `<div class="empty"><i class="fa-solid fa-screwdriver-wrench"></i><b>قسم العملاء يحتاج تفعيل مرة وحدة</b><span>شغّل ملف setup-clients.sql في Supabase SQL Editor مرة وحدة، وبعدها حدّث الصفحة وبيظهر عملاؤك هنا.</span></div>`;
+      return;
+    }
+    const rows = CLIENTS.filter(c =>
+      (filter==='all' || stageIdx(c)===+filter) &&
+      (!query || [c.name,c.phone,c.district,c.job_type].join(' ').includes(query)));
+    $('clCountBadge').textContent = rows.length;
+    $('clEmpty').classList.toggle('hidden', rows.length>0);
+    $('clList').innerHTML = rows.map(c => `
+      <button type="button" class="cl-row" data-client="${c.id}">
+        <span class="cl-avatar">${esc((c.name||'؟').trim()[0]||'؟')}</span>
+        <span class="cl-main">
+          <span class="cl-name"><span>${esc(c.name)}</span>${stageBadge(c)}</span>
+          <span class="cl-meta">${esc(c.job_type||'')}${c.job_detail?' · '+esc(c.job_detail):''}${c.district?' · '+esc(c.district):''}</span>
+          <span class="cl-meta">التسعيرة ${fmt(c.quote)} · المدفوع ${fmt(c.paid)}</span>
+        </span>
+        <span class="cl-rem"><small>المتبقي</small>${amt((+c.quote||0)-(+c.paid||0))}</span>
+        <i class="fa-solid fa-chevron-left cl-chev"></i>
+      </button>`).join('');
+    $('clList').querySelectorAll('[data-client]').forEach(b =>
+      b.onclick = () => openDetail(CLIENTS.find(c=>c.id===b.dataset.client)));
+  }
+  function stepper(c){
+    const cur = stageIdx(c);
+    return `<div class="cl-steps">${STAGES.map((s,i)=>`
+      <button type="button" class="cl-step ${i<cur?'done':i===cur?'now':''}" data-stage="${i}" title="نقل إلى مرحلة ${s}">
+        <span class="cl-dot">${i<cur?'<i class="fa-solid fa-check"></i>':i+1}</span><small>${s}</small>
+      </button>${i<STAGES.length-1?`<span class="cl-line ${i<cur?'done':''}"></span>`:''}`).join('')}</div>
+      <p class="cl-stage-hint">اضغط أي مرحلة لنقل العميل لها</p>`;
+  }
+  function sheet(html){
+    $('clSheetBody').innerHTML = html;
+    $('clSheet').classList.remove('hidden');
+    document.body.classList.add('voucher-sheet-open');
+  }
+  function closeSheet(){
+    $('clSheet').classList.add('hidden');
+    document.body.classList.remove('voucher-sheet-open');
+  }
+  async function updateClient(c, patch, okMsg){
+    const client = db(); if(!client) return false;
+    const {data, error} = await client.from('clients').update(patch).eq('id', c.id).select().single();
+    if(error){ toast('تعذر الحفظ', error.message||'حاول مرة أخرى','error'); return false; }
+    Object.assign(c, data);
+    renderSummary(); renderList();
+    if(okMsg) toast('تم الحفظ', okMsg);
+    return true;
+  }
+  function openDetail(c){
+    if(!c) return;
+    const rem = (+c.quote||0) - (+c.paid||0);
+    const depPaid = c.deposit_paid || (+c.paid||0) >= (+c.deposit||0) && +c.deposit > 0;
+    sheet(`
+      <div class="cl-detail-head">
+        <span class="cl-avatar big">${esc((c.name||'؟').trim()[0]||'؟')}</span>
+        <div><h3>${esc(c.name)}</h3><p>${stageBadge(c)} <span>${esc(c.job_type||'')}${c.job_detail?' · '+esc(c.job_detail):''}</span></p></div>
+      </div>
+      <section class="card cl-card"><div class="card-body">
+        ${stepper(c)}
+        <div class="cl-grid">
+          <div><small>رقم الجوال</small><b dir="ltr">${esc(c.phone||'—')}</b></div>
+          <div><small>الحي / المنطقة</small><b>${esc(c.district||'—')}</b></div>
+          <div><small>نوع الشغل</small><b>${esc(c.job_type||'—')}${c.job_detail?' — '+esc(c.job_detail):''}</b></div>
+          <div><small>العربون المطلوب</small><b>${c.deposit!=null?fmt(c.deposit)+' ر.س '+(depPaid?'(مستلم)':'(غير مستلم)'):'—'}</b></div>
+          ${c.notes?`<div class="full"><small>ملاحظات</small><b>${esc(c.notes)}</b></div>`:''}
+        </div>
+      </div></section>
+      <div class="cl-money">
+        <article><span>التسعيرة</span>${amt(c.quote)}</article>
+        <article><span>المدفوع</span>${amt(c.paid)}</article>
+        <article class="rem"><span>المتبقي</span>${amt(rem)}</article>
+      </div>
+      <section class="card cl-card">
+        <div class="card-header"><h3 class="card-title"><i class="fa-solid fa-receipt"></i> المدفوعات والسندات</h3></div>
+        <div class="card-body">
+          <div class="cl-empty-pay"><i class="fa-regular fa-folder-open"></i>
+          <b>${(+c.paid||0)>0?'المدفوع المسجل '+fmt(c.paid)+' ر.س':'لا توجد مدفوعات مسجلة بعد'}</b>
+          <span>عند ربط السندات بالعميل (المرحلة الثانية) ستظهر سندات القبض هنا وينخصم المبلغ من المتبقي تلقائيًا.</span></div>
+          <button type="button" class="btn btn-primary btn-block" disabled title="يُفعّل في المرحلة الثانية"><i class="fa-solid fa-plus"></i> سند قبض لهذا العميل</button>
+        </div>
+      </section>
+      <div class="cl-actions">
+        <button type="button" class="btn btn-outline" id="clEditBtn"><i class="fa-solid fa-pen"></i> تعديل</button>
+        <button type="button" class="btn btn-outline cl-del" id="clDeleteBtn"><i class="fa-solid fa-trash"></i> حذف العميل</button>
+      </div>`);
+    $('clSheetBody').querySelectorAll('[data-stage]').forEach(b => b.onclick = async () => {
+      const s = STAGES[+b.dataset.stage];
+      if(s === c.stage) return;
+      if(await updateClient(c, {stage:s}, `انتقل ${c.name} إلى مرحلة «${s}»`)) openDetail(c);
+    });
+    $('clEditBtn').onclick = () => openForm(c);
+    $('clDeleteBtn').onclick = async () => {
+      if(!confirm(`حذف العميل «${c.name}» نهائيًا من قسم العملاء؟`)) return;
+      const client = db(); if(!client) return;
+      const {error} = await client.from('clients').delete().eq('id', c.id);
+      if(error){ toast('تعذر الحذف', error.message||'حاول مرة أخرى','error'); return; }
+      CLIENTS = CLIENTS.filter(x=>x.id!==c.id);
+      closeSheet(); renderSummary(); renderList();
+      toast('تم الحذف', `حُذف العميل ${c.name}`);
+    };
+  }
+  function openForm(c){
+    const edit = !!c;
+    c = c || {};
+    const num = v => v==null ? '' : v;
+    sheet(`
+      <div class="cl-detail-head"><div><h3>${edit?'تعديل عميل':'عميل جديد'}</h3><p>${edit?esc(c.name):'يُحفظ مباشرة في نظامك'}</p></div></div>
+      <section class="card cl-card"><div class="card-body">
+        <form id="clAddForm" class="cl-form">
+          <label>اسم العميل<input class="input" name="name" required value="${esc(c.name||'')}" placeholder="مثال: محمد العتيبي"></label>
+          <label>رقم الجوال<input class="input" name="phone" inputmode="tel" dir="ltr" value="${esc(c.phone||'')}" placeholder="05xxxxxxxx"></label>
+          <label>الحي / المنطقة<input class="input" name="district" value="${esc(c.district||'')}" placeholder="مثال: حي الأندلس"></label>
+          <label>نوع الشغل<select class="input" name="job_type">${['عزل سطح','عزل خزان','دورات مياه','أخرى'].map(j=>`<option ${c.job_type===j?'selected':''}>${j}</option>`).join('')}</select></label>
+          <label>تفاصيل الشغل<input class="input" name="job_detail" value="${esc(c.job_detail||'')}" placeholder="مثال: ايبوكسي / رولات"></label>
+          <label>المرحلة<select class="input" name="stage">${STAGES.map(s=>`<option ${c.stage===s?'selected':''}>${s}</option>`).join('')}</select></label>
+          <label>التسعيرة (ر.س)<input class="input" name="quote" inputmode="decimal" value="${num(c.quote)}" placeholder="0.00"></label>
+          <label>المدفوع (ر.س)<input class="input" name="paid" inputmode="decimal" value="${num(c.paid)}" placeholder="0.00"></label>
+          <label>العربون (ر.س)<input class="input" name="deposit" inputmode="decimal" value="${num(c.deposit)}" placeholder="2,000"></label>
+          <label class="cl-check"><input type="checkbox" name="deposit_paid" ${c.deposit_paid?'checked':''}> العربون مستلم</label>
+          <label class="full">ملاحظات<textarea class="input" name="notes" rows="2">${esc(c.notes||'')}</textarea></label>
+          <button type="submit" class="btn btn-primary btn-block full"><i class="fa-solid fa-floppy-disk"></i> ${edit?'حفظ التعديلات':'حفظ العميل'}</button>
+        </form>
+      </div></section>`);
+    $('clAddForm').onsubmit = async e => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      const money = k => { const v = parseFloat(String(f.get(k)||'').replace(/,/g,'')); return Number.isFinite(v) && v>=0 ? v : null; };
+      const payload = {
+        name: String(f.get('name')||'').trim(),
+        phone: String(f.get('phone')||'').trim() || null,
+        district: String(f.get('district')||'').trim() || null,
+        job_type: String(f.get('job_type')||'') || null,
+        job_detail: String(f.get('job_detail')||'').trim() || null,
+        stage: String(f.get('stage')||STAGES[0]),
+        quote: money('quote') ?? 0,
+        paid: money('paid') ?? 0,
+        deposit: money('deposit'),
+        deposit_paid: f.get('deposit_paid') === 'on',
+        notes: String(f.get('notes')||'').trim() || null
+      };
+      if(!payload.name) return;
+      const client = db();
+      if(!client){ toast('غير متصل','سجّل الدخول أولًا','error'); return; }
+      const btn = e.target.querySelector('[type=submit]'); btn.disabled = true;
+      try{
+        if(edit){
+          if(await updateClient(c, payload, `حُفظت تعديلات ${payload.name}`)) openDetail(c);
+        }else{
+          const {data, error} = await client.from('clients').insert(payload).select().single();
+          if(error) throw error;
+          CLIENTS.push(data); tableMissing = false; loaded = true;
+          closeSheet(); renderSummary(); renderList();
+          toast('تمت الإضافة', `أُضيف العميل ${payload.name}`);
+        }
+      }catch(err){
+        toast('تعذر الحفظ', tableMissing||/clients/.test(err.message||'') ? 'قسم العملاء يحتاج تفعيل مرة وحدة بملف setup-clients.sql' : (err.message||'حاول مرة أخرى'), 'error');
+      }finally{ btn.disabled = false; }
+    };
+  }
+  function init(){
+    if(!$('page-clients')) return;
+    renderSummary(); renderList();
+    $('clSearch').addEventListener('input', e => { query = e.target.value.trim(); renderList(); });
+    document.querySelectorAll('[data-cl-filter]').forEach(b => b.onclick = () => {
+      document.querySelectorAll('[data-cl-filter]').forEach(x=>x.classList.toggle('active', x===b));
+      filter = b.dataset.clFilter; renderList();
+    });
+    $('clAddBtn').onclick = () => openForm(null);
+    $('clSheetClose').onclick = closeSheet;
+    $('clSheet').addEventListener('click', e => { if(e.target === $('clSheet')) closeSheet(); });
+    document.addEventListener('keydown', e => { if(e.key==='Escape') closeSheet(); });
+    // تحميل عند فتح صفحة العملاء، ومحاولات حتى تجهز جلسة Supabase
+    document.addEventListener('click', e => {
+      if(e.target.closest('[data-page="clients"],[data-h2page="clients"]')) loadClients(true);
+    });
+    let tries = 0;
+    const iv = setInterval(() => { if(loaded || ++tries > 40) clearInterval(iv); else loadClients(); }, 1500);
+    window.__clients = {loadClients, openDetail, get clients(){ return CLIENTS; }};
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
