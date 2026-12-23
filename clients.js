@@ -10,7 +10,7 @@
 (() => {
   const STAGES = ['تسعير','تمتير','تنظيف سطح','تنفيذ','تسليم'];
   let CLIENTS = [], loaded = false, tableMissing = false;
-  let filter = 'all', query = '';
+  let filter = 'all', query = '', sort = 'entry';
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const fmt = n => (Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -41,38 +41,85 @@
   function renderSummary(){
     if(!$('clSumQuote')) return;
     const t = totals();
-    $('clSumQuote').innerHTML = amt(t.quote);
-    $('clSumRemaining').innerHTML = amt(t.remaining);
-    $('clSumCount').textContent = t.count;
-    $('clSumPaidFoot').textContent = `المحصّل ${fmt(t.paid)} ر.س`;
+    const whole = n => Math.round(n).toLocaleString('en-US');
+    $('clSumQuote').innerHTML = `<b class="cl-sum-num">${whole(t.quote)}</b>`;
+    $('clSumPaid').innerHTML = `<b class="cl-sum-num">${whole(t.paid)}</b>`;
+    $('clSumRemaining').innerHTML = `<b class="cl-sum-num">${whole(t.remaining)}</b>`;
+    $('clSumCountFoot').textContent = `ريال · ${t.count} عميل`;
   }
   function stageBadge(c){ return `<span class="cl-badge s${stageIdx(c)}">${esc(c.stage||STAGES[0])}</span>`; }
+  function clientCard(c){
+    const cur = stageIdx(c), rem = (+c.quote||0)-(+c.paid||0);
+    const pct = +c.quote>0 ? Math.min(100, Math.max(0,(+c.paid||0)/+c.quote*100)) : 0;
+    const depPaid = c.deposit_paid || (+c.deposit>0 && (+c.paid||0)>=(+c.deposit||0));
+    const dashes = STAGES.map((_,i)=>`<span class="cl-dash ${i<cur?'done':i===cur?'now':''}"></span>`).join('');
+    const phone = (c.phone||'').replace(/[^0-9+]/g,'');
+    return `<article class="cl-client" data-card="${c.id}">
+      <div class="cl-client-head">
+        <div class="cl-client-id">
+          <h3>${esc(c.name)}</h3>
+          <p>${esc(c.job_type||'')}${c.job_detail?' · '+esc(c.job_detail):''}${c.district?' · '+esc(c.district):''}</p>
+          ${phone?`<div class="cl-contact"><a class="cl-pill" dir="ltr" href="tel:${phone}">${esc(c.phone)}</a><a class="cl-pill wa" target="_blank" rel="noopener" href="https://wa.me/${phone.replace(/^0/,'966').replace('+','')}">واتساب</a></div>`:''}
+        </div>
+        <span class="cl-org">حلول المنازل</span>
+      </div>
+      <div class="cl-stage-panel">
+        <div class="cl-stage-top"><b>المرحلة الحالية: ${esc(c.stage||STAGES[0])}</b><small>${cur+1} من ${STAGES.length}</small></div>
+        <div class="cl-dashes">${dashes}</div>
+        <div class="cl-stage-btns">
+          ${cur<STAGES.length-1?`<button type="button" class="cl-next" data-next="${c.id}">التالي: ${STAGES[cur+1]} ←</button>`:`<button type="button" class="cl-next" disabled>مكتمل ✓</button>`}
+          ${cur>0?`<button type="button" class="cl-back" data-back="${c.id}">→ رجوع</button>`:''}
+          <button type="button" class="cl-all-stages" data-detail="${c.id}">كل المراحل</button>
+        </div>
+      </div>
+      <div class="cl-money3">
+        <div><small>الإجمالي</small><b>${fmt(c.quote)}</b></div>
+        <div><small>المدفوع</small><b class="green">${fmt(c.paid)}</b></div>
+        <div><small>المتبقي</small><b class="orange">${fmt(rem)}</b></div>
+      </div>
+      <div class="cl-progress"><span style="width:${pct}%"></span></div>
+      ${c.deposit!=null?`<div class="cl-installments">
+        <label class="cl-inst"><input type="checkbox" data-deposit="${c.id}" ${depPaid?'checked':''}><span>العربون</span><b>${fmt(c.deposit)} ر.س</b></label>
+      </div>`:''}
+      ${c.notes?`<p class="cl-note">${esc(c.notes)}</p>`:''}
+      <div class="cl-vouchers">
+        <div class="cl-vouchers-head"><b>سندات القبض</b><button type="button" class="cl-pill-btn" disabled title="يُفعّل في المرحلة الثانية">+ سند قبض</button></div>
+        <p>${(+c.paid||0)>0?'المدفوع المسجل '+fmt(c.paid)+' ر.س':'لا سندات بعد — عند ربط السندات بالعميل ستظهر هنا وينخصم المبلغ من المتبقي تلقائيًا.'}</p>
+      </div>
+      <div class="cl-card-foot">
+        <button type="button" class="cl-edit" data-edit="${c.id}">تعديل</button>
+        <button type="button" class="cl-delete" data-delete="${c.id}">حذف</button>
+      </div>
+    </article>`;
+  }
   function renderList(){
     if(!$('clList')) return;
     if(tableMissing){
-      $('clCountBadge').textContent = 0;
       $('clEmpty').classList.add('hidden');
       $('clList').innerHTML = `<div class="empty"><i class="fa-solid fa-screwdriver-wrench"></i><b>قسم العملاء يحتاج تفعيل مرة وحدة</b><span>شغّل ملف setup-clients.sql في Supabase SQL Editor مرة وحدة، وبعدها حدّث الصفحة وبيظهر عملاؤك هنا.</span></div>`;
       return;
     }
-    const rows = CLIENTS.filter(c =>
+    let rows = CLIENTS.filter(c =>
       (filter==='all' || stageIdx(c)===+filter) &&
       (!query || [c.name,c.phone,c.district,c.job_type].join(' ').includes(query)));
-    $('clCountBadge').textContent = rows.length;
+    if(sort==='remaining') rows=[...rows].sort((a,b)=>((+b.quote||0)-(+b.paid||0))-((+a.quote||0)-(+a.paid||0)));
+    if(sort==='total') rows=[...rows].sort((a,b)=>(+b.quote||0)-(+a.quote||0));
     $('clEmpty').classList.toggle('hidden', rows.length>0);
-    $('clList').innerHTML = rows.map(c => `
-      <button type="button" class="cl-row" data-client="${c.id}">
-        <span class="cl-avatar">${esc((c.name||'؟').trim()[0]||'؟')}</span>
-        <span class="cl-main">
-          <span class="cl-name"><span>${esc(c.name)}</span>${stageBadge(c)}</span>
-          <span class="cl-meta">${esc(c.job_type||'')}${c.job_detail?' · '+esc(c.job_detail):''}${c.district?' · '+esc(c.district):''}</span>
-          <span class="cl-meta">التسعيرة ${fmt(c.quote)} · المدفوع ${fmt(c.paid)}</span>
-        </span>
-        <span class="cl-rem"><small>المتبقي</small>${amt((+c.quote||0)-(+c.paid||0))}</span>
-        <i class="fa-solid fa-chevron-left cl-chev"></i>
-      </button>`).join('');
-    $('clList').querySelectorAll('[data-client]').forEach(b =>
-      b.onclick = () => openDetail(CLIENTS.find(c=>c.id===b.dataset.client)));
+    $('clList').innerHTML = rows.map(clientCard).join('');
+    const byId = id => CLIENTS.find(c=>c.id===id);
+    $('clList').querySelectorAll('[data-next]').forEach(b=>b.onclick=async()=>{const c=byId(b.dataset.next);await updateClient(c,{stage:STAGES[stageIdx(c)+1]},`انتقل ${c.name} إلى مرحلة «${STAGES[stageIdx(c)+1]}»`);});
+    $('clList').querySelectorAll('[data-back]').forEach(b=>b.onclick=async()=>{const c=byId(b.dataset.back);await updateClient(c,{stage:STAGES[stageIdx(c)-1]},`رجع ${c.name} إلى مرحلة «${STAGES[stageIdx(c)-1]}»`);});
+    $('clList').querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>openDetail(byId(b.dataset.detail)));
+    $('clList').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openForm(byId(b.dataset.edit)));
+    $('clList').querySelectorAll('[data-deposit]').forEach(cb=>cb.onchange=async()=>{const c=byId(cb.dataset.deposit);await updateClient(c,{deposit_paid:cb.checked},cb.checked?'سُجّل العربون مستلمًا':'أُلغي تسجيل استلام العربون');});
+    $('clList').querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{
+      const c=byId(b.dataset.delete);
+      if(!confirm(`حذف العميل «${c.name}» نهائيًا من قسم العملاء؟`)) return;
+      const client=db(); if(!client) return;
+      const {error}=await client.from('clients').delete().eq('id',c.id);
+      if(error){toast('تعذر الحذف',error.message||'حاول مرة أخرى','error');return;}
+      CLIENTS=CLIENTS.filter(x=>x.id!==c.id); renderSummary(); renderList(); toast('تم الحذف',`حُذف العميل ${c.name}`);
+    });
   }
   function stepper(c){
     const cur = stageIdx(c);
@@ -215,6 +262,7 @@
     if(!$('page-clients')) return;
     renderSummary(); renderList();
     $('clSearch').addEventListener('input', e => { query = e.target.value.trim(); renderList(); });
+    $('clSort').addEventListener('change', e => { sort = e.target.value; renderList(); });
     document.querySelectorAll('[data-cl-filter]').forEach(b => b.onclick = () => {
       document.querySelectorAll('[data-cl-filter]').forEach(x=>x.classList.toggle('active', x===b));
       filter = b.dataset.clFilter; renderList();

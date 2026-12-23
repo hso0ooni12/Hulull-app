@@ -622,27 +622,34 @@
 
 
                 <section id="page-clients" class="page">
-          <div class="page-heading"><div><h2>العملاء</h2><p>التسعيرات ومراحل الشغل والمبالغ المتبقية في مكان واحد.</p></div></div>
+          <div class="cl-wrap">
           <div class="cl-summary">
-            <article><span>إجمالي التسعيرات المفتوحة</span><div id="clSumQuote"></div><small id="clSumPaidFoot"></small></article>
-            <article><span>المتبقي على العملاء</span><div id="clSumRemaining"></div><small>بعد خصم المدفوع</small></article>
-            <article><span>عدد العملاء</span><b id="clSumCount" style="font-size:1.3rem;font-weight:800">0</b><small>عميل نشط</small></article>
+            <article class="cl-sum-total"><span>إجمالي التسعيرات</span><div id="clSumQuote"></div><small id="clSumCountFoot">ريال · 0 عميل</small></article>
+            <article><span>المحصّل</span><div id="clSumPaid" class="cl-sum-green"></div><small>ريال مدفوعة</small></article>
+            <article><span>المتبقي</span><div id="clSumRemaining" class="cl-sum-orange"></div><small>ريال لم تُحصّل</small></article>
           </div>
-          <button id="clAddBtn" class="btn btn-primary cl-add" type="button"><i class="fa-solid fa-user-plus"></i> عميل جديد</button>
-          <div class="cl-chips" role="tablist" aria-label="تصفية حسب المرحلة">
-            <button type="button" class="active" data-cl-filter="all">الكل</button>
-            <button type="button" data-cl-filter="0">تسعير</button>
-            <button type="button" data-cl-filter="1">تمتير</button>
-            <button type="button" data-cl-filter="2">تنظيف سطح</button>
-            <button type="button" data-cl-filter="3">تنفيذ</button>
-            <button type="button" data-cl-filter="4">تسليم</button>
+          <div class="cl-search-row">
+            <input id="clSearch" class="input cl-search" placeholder="ابحث بالاسم أو رقم الجوال...">
+            <button id="clAddBtn" class="cl-add" type="button">+ عميل جديد</button>
           </div>
-          <section class="card">
-            <div class="card-header"><h3 class="card-title"><i class="fa-solid fa-users"></i> جميع العملاء <span id="clCountBadge" class="badge">0</span></h3></div>
-            <div class="card-body" style="padding-bottom:4px"><input id="clSearch" class="input cl-search" placeholder="بحث بالاسم أو الجوال أو الحي..."></div>
-            <div id="clList" role="list" aria-label="قائمة العملاء"></div>
-            <div id="clEmpty" class="empty hidden"><i class="fa-solid fa-users-slash"></i><b>لا توجد نتائج</b><span>غيّر المرحلة أو كلمة البحث.</span></div>
-          </section>
+          <div class="cl-filter-row">
+            <div class="cl-chips" role="tablist" aria-label="تصفية حسب المرحلة">
+              <button type="button" class="active" data-cl-filter="all">كل المراحل</button>
+              <button type="button" data-cl-filter="0">تسعير</button>
+              <button type="button" data-cl-filter="1">تمتير</button>
+              <button type="button" data-cl-filter="2">تنظيف سطح</button>
+              <button type="button" data-cl-filter="3">تنفيذ</button>
+              <button type="button" data-cl-filter="4">تسليم</button>
+            </div>
+            <select id="clSort" class="input cl-sort" aria-label="الترتيب">
+              <option value="entry">ترتيب الإدخال</option>
+              <option value="remaining">المتبقي الأعلى أولاً</option>
+              <option value="total">الإجمالي الأعلى أولاً</option>
+            </select>
+          </div>
+          <div id="clList" role="list" aria-label="قائمة العملاء"></div>
+          <div id="clEmpty" class="empty hidden"><i class="fa-solid fa-users-slash"></i><b>لا توجد نتائج</b><span>غيّر المرحلة أو كلمة البحث.</span></div>
+          </div>
         </section>
 
         <div id="clSheet" class="voucher-sheet-overlay hidden" role="dialog" aria-modal="true" aria-label="ملف العميل">
@@ -887,7 +894,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <link rel="stylesheet" media="screen" href="theme-2026.css?v=9">
+  <link rel="stylesheet" media="screen" href="theme-2026.css?v=11">
   <script>
   'use strict';
 

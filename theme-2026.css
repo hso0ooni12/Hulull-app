@@ -730,7 +730,7 @@ body:has(#appShell.hidden) .h2-mobile{display:none!important}
 .voucher-item.in .voucher-tile{background:var(--t-green-soft);color:var(--success)}
 .voucher-item.out .voucher-tile{background:var(--t-red-soft);color:var(--danger)}
 .voucher-main{flex:1 1 auto;min-width:0}
-.voucher-name{font-size:.98rem;font-weight:700;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.voucher-name{font-size:.98rem;font-weight:700;line-height:1.45;overflow-wrap:anywhere}
 .voucher-meta{color:var(--t-muted);font-size:.78rem;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .voucher-amount{flex:0 0 auto;display:flex;align-items:baseline;gap:4px;direction:ltr;unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums}
 .voucher-amount-num{font-size:.98rem;font-weight:800}
@@ -875,8 +875,8 @@ body.voucher-sheet-open{overflow:hidden}
 .cl-avatar{flex:0 0 40px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--t-blue-soft);color:var(--t-blue);font-weight:800;font-size:1rem}
 .cl-avatar.big{flex-basis:52px;width:52px;height:52px;font-size:1.3rem}
 .cl-main{flex:1 1 auto;min-width:0;display:block}
-.cl-name{display:flex;align-items:center;gap:8px;font-size:.98rem;font-weight:700;line-height:1.5;min-width:0}
-.cl-name>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cl-name{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:.98rem;font-weight:700;line-height:1.5;min-width:0}
+.cl-name>span:first-child{flex:1 1 55%;min-width:0;overflow-wrap:anywhere}
 .cl-meta{display:block;color:var(--t-muted);font-size:.78rem;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .cl-badge{flex:0 0 auto;font-size:.7rem;font-weight:800;padding:2px 9px;border-radius:999px}
 .cl-badge.s0{background:var(--t-orange-soft);color:var(--warning)}
@@ -936,4 +936,79 @@ body.voucher-sheet-open{overflow:hidden}
   button.cl-step{background:none;border:0;padding:0;font:inherit;cursor:pointer;color:inherit}
   .cl-form .cl-check{display:flex;align-items:center;gap:8px}
   .cl-form .cl-check input{width:20px;height:20px}
+}
+
+/* ===== قسم العملاء — مطابقة تصميم مشروع إبراهيم (شاشة فقط) ===== */
+@media screen{
+#page-clients{--ib-teal:#073D36;--ib-orange:#B85C0E;--ib-green:#17803D;--ib-border:#DDD5C4;--ib-panel:#F3F1EA;--ib-card:#FFFDF8;--ib-muted:#6B7A74}
+@media (prefers-color-scheme:dark){#page-clients{--ib-teal:#0E5A4F;--ib-orange:#E08A3C;--ib-green:#3FB968;--ib-border:var(--t-sep);--ib-panel:var(--t-fill);--ib-card:var(--t-card);--ib-muted:var(--t-muted)}}
+.cl-wrap{max-width:760px;margin:0 auto}
+.cl-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.cl-summary article{background:var(--ib-card);border:1px solid var(--ib-border);border-radius:16px;box-shadow:none;padding:18px;min-width:0;text-align:right}
+.cl-summary .cl-sum-total{background:var(--ib-teal);border-color:var(--ib-teal);color:#fff}
+.cl-summary span{display:block;color:var(--ib-muted);font-size:.82rem;font-weight:600;margin-bottom:4px}
+.cl-summary .cl-sum-total span,.cl-summary .cl-sum-total small{color:rgba(255,255,255,.75)}
+.cl-sum-num{font-size:clamp(1.05rem,5vw,1.9rem);font-weight:800;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.cl-sum-green .cl-sum-num{color:var(--ib-green)}
+.cl-sum-orange .cl-sum-num{color:var(--ib-orange)}
+.cl-summary small{display:block;color:var(--ib-muted);font-size:.75rem;margin-top:4px}
+.cl-search-row{display:flex;gap:10px;margin-bottom:10px}
+.cl-search-row .cl-search{flex:1 1 auto;min-width:0;margin:0;background:var(--ib-card);border:1px solid var(--ib-border);border-radius:12px;min-height:50px}
+.cl-search-row .cl-add{flex:0 0 auto;width:auto;margin:0;background:var(--ib-teal);color:#fff;border:0;border-radius:12px;padding:0 20px;min-height:50px;font-size:.95rem;font-weight:800;cursor:pointer}
+.cl-filter-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.cl-filter-row .cl-chips{padding:0;flex:1 1 auto}
+.cl-chips button{background:var(--ib-card);border:1px solid var(--ib-border);color:var(--ib-muted);border-radius:999px}
+.cl-chips button.active{background:var(--ib-teal);border-color:var(--ib-teal);color:#fff}
+.cl-sort{flex:0 0 auto;width:auto;border-radius:999px;background:var(--ib-card);border:1px solid var(--ib-border);min-height:38px;font-weight:700}
+.cl-client{background:var(--ib-card);border:1px solid var(--ib-border);border-radius:14px;padding:20px;margin-bottom:16px;color:var(--t-ink)}
+.cl-client-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.cl-client-id{min-width:0}
+.cl-client-id h3{margin:0;font-size:1.25rem;font-weight:800;overflow-wrap:anywhere;line-height:1.5}
+.cl-client-id p{margin:2px 0 0;color:var(--ib-muted);font-size:.88rem;overflow-wrap:anywhere}
+.cl-org{flex:0 0 auto;background:var(--ib-teal);color:#fff;font-size:.72rem;font-weight:800;padding:4px 12px;border-radius:999px}
+.cl-contact{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.cl-pill{display:inline-block;padding:5px 14px;border:1px solid var(--ib-border);border-radius:999px;background:var(--ib-card);color:var(--t-ink);font-size:.85rem;font-weight:700;text-decoration:none;font-variant-numeric:tabular-nums}
+.cl-pill.wa{background:#DFF2E3;border-color:transparent;color:#17803D}
+@media (prefers-color-scheme:dark){.cl-pill.wa{background:rgba(63,185,104,.18);color:#3FB968}}
+.cl-stage-panel{background:var(--ib-panel);border-radius:12px;padding:14px 16px;margin-top:16px}
+.cl-stage-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cl-stage-top b{font-size:1rem;font-weight:800}
+.cl-stage-top small{color:var(--ib-muted);font-weight:600;white-space:nowrap}
+.cl-dashes{display:flex;gap:5px;margin:12px 0}
+.cl-dash{flex:1;height:6px;border-radius:999px;background:var(--ib-border)}
+.cl-dash.done{background:var(--ib-green)}
+.cl-dash.now{background:var(--ib-orange)}
+.cl-stage-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cl-next{background:var(--ib-teal);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:800;font-size:.9rem;cursor:pointer;min-height:44px}
+.cl-next:disabled{opacity:.55}
+.cl-back{background:var(--ib-card);color:var(--t-ink);border:1px solid var(--ib-border);border-radius:10px;padding:10px 16px;font-weight:700;font-size:.9rem;cursor:pointer;min-height:44px}
+.cl-all-stages{background:none;border:0;color:var(--ib-muted);font-weight:700;font-size:.9rem;cursor:pointer;min-height:44px;padding:10px 6px}
+.cl-money3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.cl-money3>div{background:var(--ib-panel);border-radius:12px;padding:10px 8px;text-align:center;min-width:0}
+.cl-money3 small{display:block;color:var(--ib-muted);font-size:.78rem;font-weight:600;margin-bottom:2px}
+.cl-money3 b{font-size:clamp(.85rem,4vw,1.15rem);font-weight:800;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.cl-money3 b.green{color:var(--ib-green)}
+.cl-money3 b.orange{color:var(--ib-orange)}
+.cl-progress{height:6px;border-radius:999px;background:var(--ib-panel);margin-top:10px;overflow:hidden}
+.cl-progress span{display:block;height:100%;background:var(--ib-green);border-radius:999px}
+.cl-installments{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.cl-inst{display:flex;align-items:center;gap:10px;background:var(--ib-card);border:1px solid var(--ib-border);border-radius:10px;padding:12px;cursor:pointer}
+.cl-inst input{width:20px;height:20px;flex:0 0 auto;accent-color:var(--ib-green)}
+.cl-inst span{flex:1;font-weight:600;font-size:.9rem}
+.cl-inst b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cl-note{color:var(--ib-muted);font-size:.88rem;margin:12px 0 0;overflow-wrap:anywhere}
+.cl-vouchers{margin-top:16px;border-top:1px solid var(--ib-border);padding-top:14px}
+.cl-vouchers-head{display:flex;justify-content:space-between;align-items:center}
+.cl-vouchers-head b{font-size:.95rem;font-weight:800}
+.cl-pill-btn{background:var(--ib-card);border:1px solid var(--ib-border);border-radius:999px;padding:6px 14px;font-weight:700;font-size:.82rem;color:var(--ib-muted)}
+.cl-vouchers p{color:var(--ib-muted);font-size:.88rem;line-height:1.8;margin:8px 0 0}
+.cl-card-foot{display:flex;gap:10px;align-items:center;margin-top:14px;border-top:1px solid var(--ib-border);padding-top:14px}
+.cl-edit{background:var(--ib-card);border:1px solid var(--ib-border);border-radius:999px;padding:8px 22px;font-weight:700;cursor:pointer;min-height:40px;color:var(--t-ink)}
+.cl-delete{background:none;border:0;color:#D70015;font-weight:700;cursor:pointer;min-height:40px;padding:8px 6px}
+@media (max-width:520px){
+  .cl-client{padding:16px}
+  .cl-summary{gap:8px}.cl-summary article{padding:12px}
+  .cl-installments{grid-template-columns:1fr}
+  .cl-search-row .cl-add{padding:0 14px}
+}
 }
