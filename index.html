@@ -633,14 +633,11 @@
             <button id="clAddBtn" class="cl-add" type="button">+ عميل جديد</button>
           </div>
           <div class="cl-filter-row">
-            <div class="cl-chips" role="tablist" aria-label="تصفية حسب المرحلة">
-              <button type="button" class="active" data-cl-filter="all">كل المراحل</button>
-              <button type="button" data-cl-filter="0">تسعير</button>
-              <button type="button" data-cl-filter="1">تمتير</button>
-              <button type="button" data-cl-filter="2">تنظيف سطح</button>
-              <button type="button" data-cl-filter="3">تنفيذ</button>
-              <button type="button" data-cl-filter="4">تسليم</button>
+            <div class="cl-inst-pills" role="tablist" aria-label="تصفية حسب المؤسسة">
+              <button type="button" class="active" data-cl-inst="all">كل المؤسسات</button>
+              <button type="button" data-cl-inst="حلول المنازل">حلول المنازل</button>
             </div>
+            <select id="clStageFilter" class="input cl-sort" aria-label="تصفية حسب المرحلة"></select>
             <select id="clSort" class="input cl-sort" aria-label="الترتيب">
               <option value="entry">ترتيب الإدخال</option>
               <option value="remaining">المتبقي الأعلى أولاً</option>
@@ -894,7 +891,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <link rel="stylesheet" media="screen" href="theme-2026.css?v=11">
+  <link rel="stylesheet" media="screen" href="theme-2026.css?v=12">
   <script>
   'use strict';
 
